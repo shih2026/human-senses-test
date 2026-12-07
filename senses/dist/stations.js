@@ -43,10 +43,11 @@
   }
   const temps=["偏涼","沒明顯冷暖","偏暖","不確定"];
   // The hands are viewed from across the table, matching the textbook layout.
-  function showHandMovement(root, moveToMiddle) {
+  function waterScene(root, step) {
     const figure = el("figure");
     const drawing = el("div");
-    const caption = moveToMiddle
+    const moveToMiddle = step===5;
+    const caption = step<3?"甲盆（溫熱水）約40度、乙盆（室溫水）約20度、丙盆（涼水）約10度。":moveToMiddle
       ? "兩手離開原盆，一起移進乙盆（室溫水）。"
       : "右手放入甲盆（溫熱水），左手放入丙盆（涼水）。";
     figure.append(drawing, el("figcaption", caption));
@@ -62,90 +63,104 @@
       const names = centers.map((x, i) =>
         '<text x="'+x+'" y="233">'+labels[i]+'</text>'
       ).join("");
+      const thermometers=centers.map((x,i)=>{
+        const t=[40,20,10][i];
+        return '<g transform="translate('+(x-49)+' 0)"><rect x="-4" y="88" width="8" height="64" rx="4" fill="white" stroke="#655b45"/><path d="M0 152 V'+(142-t)+'" stroke="#c24f42" stroke-width="4"/><circle cy="153" r="5" fill="#c24f42"/><text y="78" font-size="16">'+t+'°C</text></g>';
+      }).join("");
       function hand(right) {
         const initial = right ? centers[0] : centers[2];
         const final = moveToMiddle ? centers[1] + (right ? -29 : 29) : initial;
         const positions = moveToMiddle
           ? [initial+' 103',initial+' 58',final+' 58',final+' 103']
           : [initial+' 58',initial+' 58',final+' 103',final+' 103'];
-        const animation = reduced ? "" : '<animateTransform attributeName="transform" type="translate" values="'+positions.join(";")+'" keyTimes="0;.3;.68;1" dur="2.8s" fill="freeze"/>';
+        const animation = reduced || step===4 ? "" : '<animateTransform attributeName="transform" type="translate" values="'+positions.join(";")+'" keyTimes="0;.3;.68;1" dur="2.8s" fill="freeze"/>';
         return '<g transform="translate('+final+' 103)">'+animation+
           '<text y="-19">'+(right?"右手":"左手")+'</text><g transform="scale('+(right?1:-1)+' 1)" stroke="#534637" stroke-width="2.5" stroke-linejoin="round"><path fill="#f5cfaa" d="M-13 -8H10L11 11L23 23Q27 30 21 32L12 26L12 48Q10 55 6 49L5 33L4 54Q1 60 -2 54L-3 34L-4 51Q-7 56 -10 50L-11 32L-12 44Q-15 49 -18 43L-19 24Q-19 18 -15 10Z"/><path d="M-16 -9H12V0H-16Z" fill="#779179"/></g></g>';
       }
-      drawing.innerHTML = '<svg viewBox="0 0 550 250" role="img" aria-label="'+caption+'" style="display:block;width:100%;max-width:640px;margin:auto;background:#faf7e9;border-radius:16px;font:600 19px sans-serif;text-anchor:middle;fill:#39483a">'+basins+hand(true)+hand(false)+names+'</svg>';
+      drawing.innerHTML = '<svg viewBox="0 0 550 250" role="img" aria-label="'+caption+'" style="display:block;width:100%;max-width:640px;margin:auto;background:#faf7e9;border-radius:16px;font:600 19px sans-serif;text-anchor:middle;fill:#39483a">'+basins+thermometers+(step>=3?hand(true)+hand(false):'')+names+'</svg>';
     }
     replay();
-    button(figure,"重播動作",replay);
+
   }
-  function basins(root){
-    const row=el("div",undefined,"basins");root.append(row);
-    for(const [name,col,temp] of [["甲盆（溫熱水）","#c98068",40],["乙盆（室溫水）","#a6b79b",20],["丙盆（涼水）","#81adc2",10]]){
-      const cell=el("div",undefined,"basin");
-      cell.innerHTML='<svg viewBox="0 0 120 120" aria-label="'+temp+' 度" role="img"><path d="M5 76 Q60 61 115 76 L99 105 Q60 119 21 105 Z" fill="'+col+'" stroke="#554936" stroke-width="3"/><ellipse cx="60" cy="76" rx="54" ry="9" fill="#deebdd" stroke="#554936" stroke-width="2"/><rect x="34" y="13" width="10" height="66" rx="5" fill="white" stroke="#554936" stroke-width="2"/><path d="M39 79 V'+(70-temp)+'" stroke="#b84935" stroke-width="5"/><circle cx="39" cy="80" r="6" fill="#b84935"/><path d="M45 25h5m-5 10h5m-5 10h5m-5 10h5" stroke="#554936"/><text x="80" y="44" text-anchor="middle" font-size="21" fill="#343e30">'+temp+'°C</text></svg>';
-      cell.append(el("strong",name));row.append(cell);
-    }
-  }
-  page(1,"同一盆水，兩手會覺得一樣嗎？",({para,root,select,a,ctx})=>{
-    para("右手先碰溫熱水，左手先碰涼水。稍後一起放進室溫水，猜猜會怎樣？");basins(root);
-    select("我的預測","water_guess",["兩手感覺相同","兩手感覺不同","還不確定"],()=>ctx.ready(!!a.water_guess));
-  });
-  page(1,"準備好三盆水",({para,root,put,a,ctx})=>{
-    basins(root);para("使用溫度計確認三盆水都適合接觸，約為40/20/10度。兩人一組，一人操作平板，一人感受水溫。");
-    let interval;
-    const countdown=button(root,"開始倒數 30 秒",()=>{
-      const deadline=Date.now()+30000;
-      countdown.disabled=true;
-      function update(){
-        const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
-        countdown.textContent=left?"倒數 "+left+" 秒":"時間到，重新倒數 30 秒";
-        if(!left){clearInterval(interval);countdown.disabled=false;}
-      }
-      interval=setInterval(update,200);update();
-    });
-    ctx.cleanup(()=>clearInterval(interval));
-    const rows=el("div",undefined,"choices");root.append(rows);
-    for(const mode of ["親自實驗","觀察示範"])button(rows,mode,()=>{put("water_mode",mode);for(const b of rows.children)b.setAttribute("aria-pressed",String(b.textContent===mode));ctx.ready(true)});
-    for(const b of rows.children)b.setAttribute("aria-pressed",String(b.textContent===a.water_mode));ctx.ready(!!a.water_mode);
-  });
-  page(1,"右手放甲盆（溫熱水），左手放丙盆（涼水）",({para,root,ctx,a,put,select})=>{
-    showHandMovement(root,false);
-    const demo=a.water_mode==="觀察示範";
-    para(demo?"示範紀錄：一位同學剛把右手放進甲盆（溫熱水）時覺得偏暖，左手放進丙盆（涼水）時覺得偏涼。請代他登記兩手的感覺。":"請夥伴按下計時，再把右手放進甲盆（溫熱水）、左手放進丙盆（涼水）。口頭告訴夥伴剛入水的感覺，請他代按。");
-    const check=()=>ctx.ready(!!(a.water_beforeR&&a.water_beforeL&&(a.water_timeDone||demo)));
-    const timer=el("p","");root.append(timer);let id;
-    if(!demo){
-      const start=button(root,"開始 60 秒計時",()=>{
-        start.disabled=true;const end=Date.now()+60000;
-        const tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));timer.textContent=s?'剩 '+s+' 秒':'時間到！請夥伴按下一頁，兩手一起移進乙盆（室溫水）。';if(!s){clearInterval(id);put("water_timeDone",true);check()}};
-        id=setInterval(tick,250);tick();
-      },"act");
-      if(a.water_timeDone){timer.textContent="已完成計時";start.hidden=true}
-      button(root,"結束接觸，改看示範",()=>{clearInterval(id);put("water_mode","觀察示範");put("water_timeDone",true);timer.textContent="示範觀察：右手在溫熱水中覺得偏暖，左手在涼水中覺得偏涼。";start.hidden=true;check()});
-      ctx.cleanup(()=>clearInterval(id));
-    }
-    const columns=el("div",undefined,"hand-columns");root.append(columns);
-    select("右手在甲盆（溫熱水）","water_beforeR",temps,check,columns);select("左手在丙盆（涼水）","water_beforeL",temps,check,columns);
-  });
-  page(1,"兩手一起移進乙盆（室溫水）",({root,para,select,a,ctx})=>{
-    showHandMovement(root,true);
-    para(a.water_mode==="觀察示範"?"示範紀錄：剛移入室溫水，原先泡溫熱水的右手覺得偏涼，原先泡涼水的左手覺得偏暖。":"兩手同時放入同一盆室溫水，立刻說出各手感覺，由夥伴代按。完成後擦乾雙手。");
-    const check=()=>ctx.ready(!!(a.water_afterL&&a.water_afterR));
-    const columns=el("div",undefined,"hand-columns");root.append(columns);
-    select("右手現在覺得","water_afterR",temps,check,columns);select("左手現在覺得","water_afterL",temps,check,columns);
-  });
-  page(1,"比較同一盆水的兩種感覺",({root,para,a,ctx})=>{
-    const table=el("table");root.append(table);
-    const head=table.createTHead().insertRow();for(const title of ["觀察時機","右手","左手"])head.append(el("th",title));
+  const waterTitles=[
+    "準備預測：同一盆水會有兩種感覺嗎？","準備三盆水",
+    "右手放甲盆（溫熱水），左手放丙盆（涼水）","雙手留在原盆，倒數 30 秒",
+    "兩手一起移進乙盆（室溫水）"
+  ];
+  const waterTips=[
+    "右手先碰溫熱水，左手先碰涼水。稍後一起放進室溫水，兩手的感覺會一樣嗎？",
+    "使用溫度計確認三盆水都適合接觸，約為40/20/10度。兩人一組，一人操作平板，一人感受水溫。",
+    "依動畫把兩手放入水中，告訴夥伴剛入水的感覺，請他分別記錄。",
+    "保持兩手在原盆，請夥伴按計時。時間到後按下一頁，同時把兩手移到中間。",
+    "兩手一起放入乙盆（室溫水）。分別記下剛轉盆的感覺，再比較兩手的紀錄。"
+  ];
+  function waterComparison(target,a){
+    target.replaceChildren();
+    const table=el("table");target.append(table);
+    const header=table.createTHead().insertRow();
+    for(const name of ["觀察時機","右手","左手"])header.append(el("th",name));
     const body=table.createTBody();
-    for(const row of [["一開始","甲盆（溫熱水）","丙盆（涼水）",a.water_beforeR,a.water_beforeL],["放到中間","乙盆（室溫水）","乙盆（室溫水）",a.water_afterR,a.water_afterL]]){
-      const tr=body.insertRow();tr.append(el("th",row[0]));
-      for(const i of [1,2]){const cell=tr.insertCell();cell.append(el("small",row[i]),el("br"),el("strong",row[i+2]||"尚未記錄"));}
+    for(const [title,r,l] of [["一開始",a.water_beforeR,a.water_beforeL],["放到中間",a.water_afterR,a.water_afterL]]){
+      const row=body.insertRow();row.append(el("th",title),el("td",r||"尚未記錄"),el("td",l||"尚未記錄"));
     }
-    const comparison=body.insertRow();comparison.append(el("th","兩手感受"));
-    const result=comparison.insertCell();result.colSpan=2;
-    result.textContent=(!a.water_afterR||!a.water_afterL)?"尚未記錄":([a.water_afterR,a.water_afterL].includes("不確定")?"這次無法確定":a.water_afterR===a.water_afterL?"兩手感受相同":"兩手感受不同");
-    para("皮膚先適應了各自的水溫。移入乙盆（室溫水）時，右手接觸的水變涼、左手接觸的水變暖；即使乙盆（室溫水）水溫相同，兩手的感覺也可能不同。");ctx.ready(true);
-  });
+    const row=body.insertRow();row.append(el("th","兩手感受"));
+    const cell=row.insertCell();cell.colSpan=2;
+    cell.textContent=[a.water_afterR,a.water_afterL].includes("不確定")?"這次無法確定":a.water_afterR===a.water_afterL?"兩手感受相同":"兩手感受不同";
+    target.append(el("p","原先泡溫熱水的右手遇到降溫，原先泡涼水的左手遇到升溫。皮膚適應先前的溫度後，同一盆水可能帶來不同感受。","station-note"));
+  }
+  waterTitles.forEach((title,index)=>page(1,title,({root,a,put,ctx,select})=>{
+    const step=index+1;
+    window.mushroomTip(root,["think","smile","walk","think","laugh"][index],waterTips[index]);
+    waterScene(root,step);
+    const timer=button(root,step<4?"試用 30 秒計時器":"倒數 30 秒",startCountdown);
+    let practiceDeadline=0;
+    timer.disabled=step===5;
+    if(step===5)timer.textContent="已結束計時";
+    function startCountdown(){
+      if(step===4){put("waterDeadline",Date.now()+30000);put("waterTimed",false);ctx.ready(false);}
+      else practiceDeadline=Date.now()+30000;
+      updateClock();
+    }
+    function updateClock(){
+      const deadline=step===4?a.waterDeadline:practiceDeadline;
+      if(!deadline)return;
+      const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+      timer.textContent=left?"倒數 "+left+" 秒":"已完成 30 秒";
+      timer.disabled=left>0||step===4;
+      if(!left&&step===4){if(!a.waterTimed)put("waterTimed",true);ctx.ready(true);}
+    }
+    if(step<5){const clock=setInterval(updateClock,250);ctx.cleanup(()=>clearInterval(clock));}
+    if(step===4){
+      updateClock();ctx.ready(!!a.waterTimed);
+    }
+    if(step===1)select("我的預測","water_guess",["兩手感覺相同","兩手感覺不同","還不確定"],()=>ctx.ready(!!a.water_guess));
+    if(step===2){
+      const confirm=button(root,"水盆與溫度計已就緒",()=>{put("water_prepared",true);confirm.setAttribute("aria-pressed","true");ctx.ready(true)});
+      confirm.setAttribute("aria-pressed",String(!!a.water_prepared));ctx.ready(!!a.water_prepared);
+    }
+    if(step===3||step===5){
+      const end=step===5,prefix=end?"water_after":"water_before";
+      const columns=el("div",undefined,"hand-columns");root.append(columns);
+      const result=el("div");root.append(result);
+      function validate(){
+        const complete=!!(a[prefix+"R"]&&a[prefix+"L"]);
+        ctx.ready(complete);
+        if(end&&complete)waterComparison(result,a);
+      }
+      select(end?"右手現在覺得":"右手在甲盆（溫熱水）",prefix+"R",temps,validate,columns);
+      select(end?"左手現在覺得":"左手在丙盆（涼水）",prefix+"L",temps,validate,columns);
+      if(!a.water_mode)put("water_mode","親自實驗");
+      if(end){
+        const demo=button(root,"觀察示範結果",()=>{
+          put("water_demoViewed",true);demo.hidden=true;
+          root.append(el("p","示範：右手先覺得暖，進入室溫水後覺得涼；左手先覺得涼，進入同一盆室溫水後反而覺得暖。請保留自己實際感受到的答案。","station-note"));
+        });
+        demo.hidden=true;
+        const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:2800;
+        const reveal=setTimeout(()=>demo.hidden=false,delay);ctx.cleanup(()=>clearTimeout(reveal));
+      }
+    }
+  }));
   page(2,"一格一格，看怪獸走路",({root,para,ctx,put,a})=>{
     para("按「下一格」，留意暴龍的腳與尾巴在哪裡改變。");
     const stage=el("div",undefined,"stage"),img=el("img",undefined,"dino"),caption=el("span");img.alt="學習島暴龍的走路姿勢";stage.append(img,caption);root.append(stage);
@@ -244,7 +259,7 @@
     for(const opt of opts)button(row,opt,()=>{let values=a.illusion_lilac||[];if(values.includes(opt))values=values.filter(v=>v!==opt);else if(opts.indexOf(opt)>=3)values=[opt];else values=[...values.filter(v=>opts.indexOf(v)<3),opt];put("illusion_lilac",values);update()});update();
   });
   page(3,"紫點真的變綠了嗎？",({para,ctx})=>{
-    para("畫面輪流移除一個紫點，形成繞行的缺口。注視中央時，消失位置可能出現偏綠的負片後像；持續不動的周邊紫點也可能逐漸變淡。");ctx.ready(true);
+    para("畫面輪流移除一個紫點，形成繞行的缺口。注視中央時，消失位置可能出現偏綠的負片後像；持續不動的周邊紫點也可能逐漸變淡。");para("這個經典測試稱為「丁香追逐者」，也叫「吃豆人錯覺」。偏綠的後像彷彿繞著圓圈，把紫點一個個吃掉。","station-note");ctx.ready(true);
   });
   const lens=["上方較長","下方較長","一樣長","不確定"];
   function lines(root,reveal){
@@ -258,15 +273,27 @@
   page(4,"對齊端點，檢查線長",({para,root,ctx})=>{
     lines(root,true);para("兩條虛線都通過上下兩條水平線的端點。箭翼方向會影響我們對長度的判斷。");ctx.ready(true);
   });
-  function shades(root,reveal){
-    const stage=el("div",undefined,"stage"),row=el("div",undefined,"shades");stage.append(row);root.append(stage);
-    for(const color of ["#383838","#d0d0d0"]){const bg=el("div"),patch=el("span",undefined,"patch");bg.style.background=reveal?"#aaa":color;bg.append(patch);row.append(bg)}
+  function checker(root,reveal){
+    const frame=el("figure",undefined,"checker-frame");
+    const img=el("img");img.src="assets/checker-shadow.png";img.alt="綠色圓柱在棋盤上投下陰影，A 格在亮處，B 格在陰影中。";frame.append(img);
+    if(reveal){
+      const bridge=el("span",undefined,"checker-bridge");frame.append(bridge);
+    }
+    root.append(frame);return frame;
   }
-  page(4,"左右兩塊小方形，哪塊比較亮？",({root,select,a,ctx})=>{
-    shades(root,false);select("我的判斷","illusion_light",["左邊較亮","右邊較亮","一樣亮","不確定"],()=>ctx.ready(!!a.illusion_light));
+  page(4,"棋盤上的 A 格和 B 格，哪個比較亮？",({root,select,a,ctx})=>{
+    checker(root,false);select("我的判斷","illusion_light",["A 格較亮","B 格較亮","一樣亮","不確定"],()=>ctx.ready(!!a.illusion_light));
   });
-  page(4,"換成同一個背景",({root,para,ctx})=>{
-    shades(root,true);para("兩個小方形的灰階值完全相同。先前的深淺背景改變了它們看起來的亮度。");ctx.ready(true);
+  page(4,"沿著灰線，比較兩個格子",({root,para,a,put,ctx})=>{
+    para("看看灰線的兩端，再把棋盤換成白底。沿著同一條線看，從上到下的灰色有變化嗎？");
+    const frame=checker(root,true);
+    const explanation=el("p","這個經典測試稱為「棋盤陰影錯覺」。白底上可以看出整條線都是同一種灰色。換回棋盤時，兩端分別融入 A 格和 B 格；陰影與周圍格子影響了我們對明暗的判斷。","station-note");
+    const toggle=button(root,"隱藏棋盤，換成白底",()=>{
+      const white=frame.classList.toggle("white-field");
+      toggle.textContent=white?"顯示棋盤，再比較一次":"隱藏棋盤，換成白底";
+      explanation.hidden=false;put("checker_verified",true);ctx.ready(true);
+    });
+    root.append(explanation);explanation.hidden=!a.checker_verified;ctx.ready(!!a.checker_verified);
   });
   function compareDiagram(title,key,question,choices,draw,explanation){
     const display=(root,revealed)=>{
@@ -287,6 +314,10 @@
     const rails=reveal?'<path d="M195 35 V188 M305 35 V188" stroke="#536e59" stroke-dasharray="5 5"/>':'<g fill="none" stroke="#536e59" stroke-width="5"><path d="M60 213 L224 10 M440 213 L276 10"/><path d="M97 170 H403 M130 130 H370 M157 98 H343 M180 68 H320 M198 45 H302"/></g>';
     return rails+'<path d="M195 60 H305 M195 160 H305" stroke="#bd633d" stroke-width="12"/>'
   },"移開鐵軌後，上下橫木的兩端都對齊。向遠處收窄的線條提供了深度線索，改變了長度的觀感。");
+  page(4,"大腦為什麼會產生空間錯覺？",({para,ctx})=>{
+    para("看向遠處時，兩條平行鐵軌看起來越來越靠近。大腦平常就利用這種線索估計距離。圖中的兩根橫木雖然一樣長，靠近鐵軌窄端的那根卻像在較遠處，因此可能顯得更長。");
+    para("再想想花圈裡的橘圓。周圍圓形提供了大小比較的基準。當背景線索改變，同一個物體的大小或距離也可能看起來不同。","station-note");ctx.ready(true);
+  });
   const sampleTouch=[
     {site:"指腹",points:1,gapMm:0,response:"一點"},{site:"指腹",points:2,gapMm:10,response:"兩點"},
     {site:"前臂",points:1,gapMm:0,response:"一點"},{site:"前臂",points:2,gapMm:10,response:"一點"}
@@ -335,7 +366,22 @@
     select("如果皮膚接觸辣椒素，我預測……","chili_guess",["皮膚可能感到灼熱","只有舌頭感覺得到","不確定"],()=>ctx.ready(!!a.chili_guess));
   });
   page(5,"哪項觀察支持你的解釋？",({root,para,a,select,ctx})=>{
-    para("研究者在受試者一側前臂使用含辣椒素的乳膏，另一側使用相同基底的乳膏作對照。研究記錄到含辣椒素的一側出現輕微灼熱感。","station-note");
+    para("有一項研究想知道，皮膚接觸辣椒素會產生什麼感覺。研究人員請每位受試者用自己的兩側前臂做比較。");
+    const diagram=el("figure",undefined,"study-design");root.append(diagram);
+    diagram.append(el("figcaption","實驗設計｜同一人、相同面積的兩處皮膚"));
+    const pair=el("div",undefined,"study-pair");diagram.append(pair);
+    for(const [label,cream,color] of [["一側前臂","基底乳膏＋辣椒素","#b46746"],["另一側前臂","相同基底乳膏","#748870"]]){
+      const arm=el("div");arm.innerHTML='<svg viewBox="0 0 180 75" aria-hidden="true"><path d="M8 30 Q50 27 99 33 L119 23 Q127 19 125 26 L120 32 L152 22 Q160 20 158 26 L136 35 L164 28 Q170 27 167 33 L138 42 L160 37 Q167 36 162 42 L137 51 L149 49 Q156 48 153 53 L127 60 Q114 64 98 54 Q55 52 8 63" fill="#efd0aa" stroke="#655743" stroke-width="2.5"/><rect x="53" y="34" width="17" height="17" rx="3" fill="'+color+'" stroke="#665a48"/></svg>';
+      arm.append(el("strong",label),el("span",cream));pair.append(arm);
+    }
+    diagram.append(el("p","↓　比較受試者回報的感覺"));
+    const results=el("div",undefined,"study-pair study-results");diagram.append(results);
+    for(const [treatment,observation] of [
+      ["含辣椒素的一側","所有受試者都感到輕微灼熱。數週後，灼熱感逐漸減弱，每次持續的時間也縮短。"],
+      ["只有基底乳膏的一側","這一側作為對照。研究摘要未提供這一側灼熱感的強度或持續時間。"]
+    ]){
+      const column=el("div");column.append(el("strong",treatment),el("p",observation));results.append(column);
+    }
     const link=el("a","閱讀研究摘要 ↗");link.href="https://pubmed.ncbi.nlm.nih.gov/1784499/";link.target="_blank";link.rel="noopener noreferrer";root.append(link);
     select("哪個觀察最能支持皮膚能感受辣椒素刺激？","chili_evidence",["前臂接觸後出現灼熱感","辣椒看起來很紅","食物吃起來很熱"],()=>ctx.ready(!!a.chili_evidence));
   });
