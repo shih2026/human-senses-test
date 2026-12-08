@@ -289,6 +289,39 @@
   page(4,"對齊端點，檢查線長",({para,root,ctx})=>{
     lines(root,true);para("兩條虛線都通過上下兩條水平線的端點。箭翼方向會影響我們對長度的判斷。");ctx.ready(true);
   });
+  function photoTest(id,title,instruction,question,options,explanation){
+    const key="illusion_"+id;
+    function display(root){
+      const img=el("img");img.src="assets/illusion-"+id+".webp";img.alt=title;
+      img.style.cssText="display:block;width:100%;max-height:52vh;object-fit:contain";root.append(img);
+    }
+    page(4,title,({root,para,select,a,ctx})=>{
+      para(instruction);display(root);select(question,key,options,()=>ctx.ready(!!a[key]));
+    });
+    page(4,"再看一次："+title,({root,para,ctx})=>{
+      display(root);para(explanation,"station-note");ctx.ready(true);
+    });
+  }
+  photoTest("wall","黑白磚牆的灰線","從左到右看兩排磚之間的細灰線。","灰線看起來怎麼排列？",["彼此平行","有些向上或向下傾斜","不確定"],"試著用紙邊沿著一條灰線比對，再上下平移到另一條。灰線彼此平行；上下排錯開的黑白磚，讓灰線看起來有了斜度。這是咖啡館牆錯覺。");
+  function compareDiagram(title,key,question,choices,draw,explanation){
+    const display=(root,revealed)=>{
+      const stage=el("div",undefined,"stage");
+      stage.innerHTML='<svg role="img" aria-label="'+title+'" viewBox="0 0 500 220" style="width:min(100%,670px);height:auto">'+draw(revealed)+'</svg>';
+      root.append(stage);
+    };
+    page(4,title,({root,select,a,ctx})=>{display(root,false);select(question,key,choices,()=>ctx.ready(!!a[key]))});
+    page(4,"驗證觀察："+title,({root,para,ctx})=>{display(root,true);para(explanation);ctx.ready(true)});
+  }
+  compareDiagram("花圈裡的圓形","illusion_circle","哪個橘色圓看起來比較大？",["左邊","右邊","一樣大","不確定"],reveal=>{
+    let s="";for(const [cx,r,d] of [[125,10,44],[375,29,69]]){
+      if(!reveal)for(let i=0;i<6;i++){const theta=i*Math.PI/3;s+='<circle cx="'+(cx+d*Math.cos(theta))+'" cy="'+(110+d*Math.sin(theta))+'" r="'+r+'" fill="#7d9988"/>'}
+      s+='<circle cx="'+cx+'" cy="110" r="22" fill="#c86942"/>';
+    }return s+(reveal?'<path d="M80 88 H420 M80 132 H420" stroke="#364f45" stroke-dasharray="5 5"/>':'')
+  },"移除周圍的圓後，兩條虛線同時碰到兩個橘圓的上下緣。周圍圓形的大小影響了判斷。");
+  compareDiagram("鐵軌上的橫木","illusion_track","兩根橘色橫木，哪根看起來較長？",["上方","下方","一樣長","不確定"],reveal=>{
+    const rails=reveal?'<path d="M195 35 V188 M305 35 V188" stroke="#536e59" stroke-dasharray="5 5"/>':'<g fill="none" stroke="#536e59" stroke-width="5"><path d="M60 213 L224 10 M440 213 L276 10"/><path d="M97 170 H403 M130 130 H370 M157 98 H343 M180 68 H320 M198 45 H302"/></g>';
+    return rails+'<path d="M195 60 H305 M195 160 H305" stroke="#bd633d" stroke-width="12"/>'
+  },"移開鐵軌後，上下橫木的兩端都對齊。向遠處收窄的線條提供了深度線索，改變了長度的觀感。");
   function checker(root,reveal){
     const frame=el("figure",undefined,"checker-frame");
     const img=el("img");img.src="assets/checker-shadow.png";img.alt="綠色圓柱在棋盤上投下陰影，A 格在亮處，B 格在陰影中。";frame.append(img);
@@ -311,25 +344,9 @@
     });
     root.append(explanation);explanation.hidden=!a.checker_verified;ctx.ready(!!a.checker_verified);
   });
-  function compareDiagram(title,key,question,choices,draw,explanation){
-    const display=(root,revealed)=>{
-      const stage=el("div",undefined,"stage");
-      stage.innerHTML='<svg role="img" aria-label="'+title+'" viewBox="0 0 500 220" style="width:min(100%,670px);height:auto">'+draw(revealed)+'</svg>';
-      root.append(stage);
-    };
-    page(4,title,({root,select,a,ctx})=>{display(root,false);select(question,key,choices,()=>ctx.ready(!!a[key]))});
-    page(4,"驗證觀察："+title,({root,para,ctx})=>{display(root,true);para(explanation);ctx.ready(true)});
-  }
-  compareDiagram("花圈裡的圓形","illusion_circle","哪個橘色圓看起來比較大？",["左邊","右邊","一樣大","不確定"],reveal=>{
-    let s="";for(const [cx,r,d] of [[125,10,44],[375,29,69]]){
-      if(!reveal)for(let i=0;i<6;i++){const theta=i*Math.PI/3;s+='<circle cx="'+(cx+d*Math.cos(theta))+'" cy="'+(110+d*Math.sin(theta))+'" r="'+r+'" fill="#7d9988"/>'}
-      s+='<circle cx="'+cx+'" cy="110" r="22" fill="#c86942"/>';
-    }return s+(reveal?'<path d="M80 88 H420 M80 132 H420" stroke="#364f45" stroke-dasharray="5 5"/>':'')
-  },"移除周圍的圓後，兩條虛線同時碰到兩個橘圓的上下緣。周圍圓形的大小影響了判斷。");
-  compareDiagram("鐵軌上的橫木","illusion_track","兩根橘色橫木，哪根看起來較長？",["上方","下方","一樣長","不確定"],reveal=>{
-    const rails=reveal?'<path d="M195 35 V188 M305 35 V188" stroke="#536e59" stroke-dasharray="5 5"/>':'<g fill="none" stroke="#536e59" stroke-width="5"><path d="M60 213 L224 10 M440 213 L276 10"/><path d="M97 170 H403 M130 130 H370 M157 98 H343 M180 68 H320 M198 45 H302"/></g>';
-    return rails+'<path d="M195 60 H305 M195 160 H305" stroke="#bd633d" stroke-width="12"/>'
-  },"移開鐵軌後，上下橫木的兩端都對齊。向遠處收窄的線條提供了深度線索，改變了長度的觀感。");
+  photoTest("dots","灰色網格的交點","先看整張圖，再把視線移到一個白色交點上。","視線移動時，你看到什麼？",["周圍交點似乎閃過暗點","一直只有白點","其他感覺或不確定"],"挑一個看似有暗點的交點，直接看它，再把視線移開。圖上的圓點一直是白色的；有些人在視野周邊會看見忽隱忽現的暗點，稱為閃爍網格錯覺。");
+  photoTest("tiles","黃綠方格的排列","先看整片方格，再沿著同一排從左看到右。","整片圖案看起來如何？",["方格排列平穩","有些地方像是起伏或晃動","其他感覺或不確定"],"沿著同一排方格看，會發現它們的位置固定。再放眼全圖，比較交角的亮點與暗點如何交錯。局部的明暗排列可能讓整片方格看起來起伏。");
+  photoTest("rings","藍黃圓盤的動靜","先看一個圓心，再把視線移到相鄰的圓心。","視線移動時，周圍的圓盤看起來如何？",["有些圓盤像在旋轉","所有圓盤都靜止","其他感覺或不確定"],"留意圖邊的紅色蛇舌，再看附近的圓心：它們的位置一直固定。這是「旋轉蛇」錯覺，重複排列的明暗色塊可能讓視野周邊出現轉動感。");
   page(4,"大腦為什麼會產生空間錯覺？",({para,ctx})=>{
     para("看向遠處時，兩條平行鐵軌看起來越來越靠近。大腦平常就利用這種線索估計距離。圖中的兩根橫木雖然一樣長，靠近鐵軌窄端的那根卻像在較遠處，因此可能顯得更長。");
     para("再想想花圈裡的橘圓。周圍圓形提供了大小比較的基準。當背景線索改變，同一個物體的大小或距離也可能看起來不同。","station-note");ctx.ready(true);
@@ -409,6 +426,7 @@
     for(const n of [3,6,12])add(2,n+" FPS"+(a["fps_static"+n]?"（靜態）":""),a["fps_"+n]);
     add(2,"開始有連續感",a.fps_threshold);add(3,"圓環觀察",a.ring_mode);
     if(a.ring_shape)add(3,"後像",a.ring_shape+"・"+a.ring_color);
+    for(const [id,title] of [["wall","黑白磚牆"],["dots","白點網格"],["tiles","黃綠方格"],["rings","藍黃圓盤"]])add(4,title,a["illusion_"+id]);
     add(4,"水平線預測",a.illusion_length);add(4,"灰階預測",a.illusion_light);
     add(3,"人物反相圖",a.person_result);add(4,"花圈裡的圓形",a.illusion_circle);add(4,"鐵軌上的橫木",a.illusion_track);add(3,"紫點追逐",a.illusion_lilac?.join("、"));
 
