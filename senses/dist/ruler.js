@@ -23,11 +23,36 @@ const means=[null,null], estimates=saved.estimates||['',''];
 const row=body.insertRow();
 row.insertCell().textContent='平均距離（cm）';
 const calculators=cells.map((col,j)=>{
- const cell=row.insertCell(), out=document.createElement('div');
+ const cell=row.insertCell(), input=document.createElement('input'), out=document.createElement('div');
+ input.type='number';
+ input.min='0';
+ input.step='any';
+ input.setAttribute('aria-label','第 '+(j+1)+' 位同學平均距離（公分）');
+ out.setAttribute('role','status');
+ cell.append(input);
+ const check=button(cell,'核對答案',()=>{
+   if(input.validity.valid&&confirmMean(j,input.valueAsNumber))return;
+   out.textContent='請再核對五筆距離的總和，並除以 5。';
+ });
  const calc=button(cell,'計算機',()=>openCalculator(j));
+ input.oninput=()=>{
+   if(means[j]!==null){means[j]=null;estimates[j]='';persist()}
+   out.textContent='';
+ };
+ input.addEventListener('keydown',event=>{if(event.key==='Enter')check.click()});
  cell.append(out);
- return {calc,out};
+ return {input,check,calc,out};
 });
+function confirmMean(j, answer){
+ const col=cells[j];
+ if(!col.every(input=>input.value!==''&&input.validity.valid))return false;
+ const mean=col.reduce((sum,input)=>sum+input.valueAsNumber,0)/5;
+ if(!Number.isFinite(answer)||Math.abs(answer-mean)>0.005000001)return false;
+ means[j]=mean;
+ calculators[j].input.value=mean.toFixed(2);
+ calculators[j].out.textContent='平均距離正確，可以繼續查表。';
+ return true;
+}
 let calcPerson, value='', subtotal=null, operation=null, calculated=false;
 function openCalculator(j){
  calcPerson=j;value='';subtotal=null;operation=null;calculated=false;
@@ -55,11 +80,10 @@ for(const key of ['7','8','9','+','4','5','6','÷','1','2','3','=','0','.','清�
 }
 $('closeCalc').onclick=()=>$('calculator').hidden=true;
 $('saveMean').onclick=()=>{
- const j=calcPerson, mean=cells[j].reduce((sum,input)=>sum+input.valueAsNumber,0)/5;
- if(!calculated||!Number.isFinite(mean)||!cells[j].every(input=>input.validity.valid)||Math.abs(Number(value)-mean)>0.005){
+ if(!calculated||!confirmMean(calcPerson,Number(value))){
    $('calcHint').textContent='請先用等號算出五筆總和除以 5 的結果，再核對輸入的數字。';return;
  }
- means[j]=mean;calculators[j].out.textContent=mean.toFixed(2)+' cm';$('calculator').hidden=true;
+ $('calculator').hidden=true;
 };
 function persist(){
  try{localStorage.setItem(key,JSON.stringify({date:$('date').value,data:cells.map(c=>c.map(e=>e.value)),estimates}))}catch{}
@@ -67,12 +91,14 @@ function persist(){
 function update(){
  cells.forEach((col,j)=>{
    const valid=col.filter(e=>e.value!==''&&e.validity.valid).length;
-   calculators[j].calc.disabled=valid!==5;
+   const controls=calculators[j];
+   controls.input.disabled=controls.check.disabled=controls.calc.disabled=valid!==5;
+   if(valid!==5)controls.input.value='';
    if(means[j]===null)calculators[j].out.textContent=valid+'／5 筆';
  });
  persist();
 }
-cells.forEach((col,j)=>col.forEach(input=>input.oninput=()=>{means[j]=null;estimates[j]='';update()}));
+cells.forEach((col,j)=>col.forEach(input=>input.oninput=()=>{means[j]=null;estimates[j]='';calculators[j].input.value='';update()}));
 $('date').oninput=persist;update();
 const lookupCells=[];
 for(let d=2;d<=60;d+=2){
@@ -114,7 +140,7 @@ $('more').onclick=()=>$('physics').showModal();$('close').onclick=()=>$('physics
 let state='idle',timer,frame,t0;
 function stop(msg){clearTimeout(timer);cancelAnimationFrame(frame);state='idle';$('start').disabled=$('who').disabled=false;$('catcher').disabled=true;$('result').textContent=msg}
 $('start').onclick=()=>{if(state!=='idle')return;const col=cells[$('who').selectedIndex];if(col.every(e=>e.value!=='')){stop('這位同學已有五筆。可切換同學，或先清空想重測的那一格。');return}state='waiting';$('stick').style.transform='none';$('start').disabled=$('who').disabled=true;$('catcher').disabled=false;$('result').textContent='準備好，請注視尺。';timer=setTimeout(()=>{frame=requestAnimationFrame(t=>{state='falling';t0=t;function draw(now){const y=490*((now-t0)/1000)**2;$('stick').style.transform='translateY('+y*3.125+'px)';if(y>=96){stop('尺已落出觀察窗。這次不計入，請再試一次。');return}frame=requestAnimationFrame(draw)}draw(t)})},2000+Math.random()*4000)};
-$('catcher').onclick=()=>{if(state==='waiting'){stop('尺還沒動！請重新開始，看到它移動再接。');return}if(state!=='falling')return;const t=(performance.now()-t0)/1000,d=490*t*t;if(d>=96){stop('這次漏接，請重試。');return}const col=cells[$('who').selectedIndex],i=col.findIndex(e=>e.value==='');if(i<0){stop('紀錄已填滿。');return}col[i].value=d.toFixed(1);means[$('who').selectedIndex]=null;estimates[$('who').selectedIndex]='';update();stop('反應時間 '+t.toFixed(3)+' 秒，換算距離 '+d.toFixed(1)+' 公分，已填入第 '+(i+1)+' 次。螢幕與輸入裝置也會影響計時。')};
+$('catcher').onclick=()=>{if(state==='waiting'){stop('尺還沒動！請重新開始，看到它移動再接。');return}if(state!=='falling')return;const t=(performance.now()-t0)/1000,d=490*t*t;if(d>=96){stop('這次漏接，請重試。');return}const col=cells[$('who').selectedIndex],i=col.findIndex(e=>e.value==='');if(i<0){stop('紀錄已填滿。');return}col[i].value=d.toFixed(1);means[$('who').selectedIndex]=null;calculators[$('who').selectedIndex].input.value='';estimates[$('who').selectedIndex]='';update();stop('反應時間 '+t.toFixed(3)+' 秒，換算距離 '+d.toFixed(1)+' 公分，已填入第 '+(i+1)+' 次。螢幕與輸入裝置也會影響計時。')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='idle')stop('已暫停，本次不計入。')});
 function field(host,title){const f=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=title;f.append(l);$(host).append(f);return f}
 function feedback(f){const p=document.createElement('p');p.className='feedback';p.setAttribute('role','status');f.append(p);return txt=>{p.replaceChildren();if(txt){const img=document.createElement('img');img.src='assets/mushroom-think.png';img.alt='蘑菇小助手';p.append(img,document.createTextNode(txt))}}}
@@ -250,6 +276,6 @@ for(const [title,description,id] of [
  const caption=document.createElement('small');caption.textContent=description;card.append(caption);
  const icon=document.createElement('img');icon.alt='';
  icon.src='assets/'+({steps:'mushroom-jump.png',sim:'mushroom-laugh.png',book:'mushroom-think.png',stroop:'mushroom-jump.png'})[id];
- card.append(icon);
+ card.prepend(icon);
 }
 display(0);
