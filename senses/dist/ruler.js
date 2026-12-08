@@ -8,8 +8,7 @@ const steps=[
  ['重複','從零刻度重新對齊，共取得五次有效距離。把五次相加除以五，再查表。'],
  ['交換','交換主試者和受試者，維持相同的尺與起點，完成第二位同學的五次紀錄。']];
 let step=0;
-function guide(){const [name,desc]=steps[step];$('instruction').textContent='🍄 '+(step+1)+'／6　'+desc;$('cue').textContent=name;$('demo').className=[0,1,5].includes(step)?'align':'drop';$('hand').className=step===2?'pinch':'align';$('prev').disabled=!step;$('next').textContent=step===5?'前往數據手冊':'下一步'}
-$('prev').onclick=()=>{step--;guide()};$('next').onclick=()=>{if(step===5){location.hash='book';return}step++;guide()};guide();
+function guide(){const [name,desc]=steps[step];$('instruction').textContent='🍄 '+(step+1)+'／6　'+desc;$('cue').textContent=name;$('demo').className=[0,1,5].includes(step)?'align':'drop';$('hand').className=step===2?'pinch':'align'}
 const body=$('records').tBodies[0],cells=[[],[]],key='senses-ruler-record-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
 $('date').value=saved.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -42,6 +41,44 @@ order('三、手碰到燙鍋時，縮手反射怎麼保護你？',['皮膚受器
 ].forEach(([q,o,i,h])=>choice('questions',q,o,[i],h,'答對了！'+o[i]+'。'));
 const names=['紅','藍','綠','紫'],english=['RED','BLUE','GREEN','PURPLE'],inks=['#c02632','#154fb8','#107442','#8131a0'];let trials=[],n,hits,total,onset,mode,active=false;const scores=[];
 const buttons=names.map((s,i)=>button($('colors'),s,()=>answerColor(i)));
-function showTrial(){const ink=trials[n],word=mode===0?ink:(ink+1+Math.floor(Math.random()*3))%4;$('word').style.color=inks[ink];$('word').textContent=(mode===2?english:names)[word];$('count').textContent='第 '+(n+1)+'／8 題　請選墨色';buttons.forEach(b=>b.disabled=true);requestAnimationFrame(()=>{onset=performance.now();buttons.forEach(b=>b.disabled=false)})}
+function showTrial(){const ink=trials[n],word=mode===0?ink:(ink+1+Math.floor(Math.random()*3))%4;$('word').style.color=inks[ink];$('word').textContent=(mode===2?english:names)[word];$('count').textContent='第 '+(n+1)+'／8 題　請選墨色';buttons.forEach(b=>b.disabled=true);requestAnimationFrame(()=>{if(!active)return;onset=performance.now();buttons.forEach(b=>b.disabled=false)})}
 function answerColor(i){if(!active)return;total+=performance.now()-onset;hits+=Number(i===trials[n]);if(++n<8){showTrial();return}active=false;scores[mode]=hits+'／8 題正確，平均 '+(total/8000).toFixed(2)+' 秒／題';$('scores').replaceChildren();scores.forEach((s,k)=>{const p=document.createElement('p');p.textContent=$('condition').options[k].text+'：'+s;$('scores').append(p)});$('word').textContent='完成！';$('count').textContent='可切換條件再測一次。';buttons.forEach(b=>b.disabled=true);$('condition').disabled=$('run').disabled=false}
 buttons.forEach(b=>b.disabled=true);$('run').onclick=()=>{mode=$('condition').selectedIndex;active=true;n=hits=total=0;trials=[0,1,2,3,0,1,2,3];for(let k=7;k>0;k--){let j=Math.floor(Math.random()*(k+1));[trials[k],trials[j]]=[trials[j],trials[k]]}$('condition').disabled=$('run').disabled=true;showTrial()};
+
+const screens=[
+ ...steps.map(([title],part)=>({id:'steps',title,part})),
+ {id:'sim',title:'螢幕接尺台'},{id:'book',title:'填寫實驗紀錄'},{id:'compare',title:'計算與查表'},
+ ...Array.from($('activities').children,(f,part)=>({id:'talk',title:f.querySelector('legend').textContent,part})),
+ ...Array.from($('questions').children,(f,part)=>({id:'quiz',title:f.querySelector('legend').textContent,part})),
+ {id:'stroop',title:'史特魯普效應測驗'}
+];
+let page=0;
+function pauseRound(){
+ if(!active)return;active=false;buttons.forEach(b=>b.disabled=true);
+ $('condition').disabled=$('run').disabled=false;$('word').textContent='準備好了嗎？';
+ $('count').textContent='這一輪已中止，請重新開始計時。';
+}
+function display(i){
+ pauseRound();
+ const entry=screens[i];if(!entry)return;
+ if(state!=='idle')stop('離開觀察窗，本次不計入。');
+ page=i;document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==entry.id);
+ document.querySelector('.intro').hidden=i!==0;
+ if(entry.id==='steps'){step=entry.part;guide()}
+ for(const [id,host] of [['talk','activities'],['quiz','questions']]){
+   if(entry.id===id)Array.from($(host).children).forEach((f,j)=>f.hidden=j!==entry.part);
+ }
+ if(entry.id==='compare')$('averages').textContent=cells.map((_,j)=>['第一位','第二位'][j]+'同學：'+(outputs[1][j].textContent==='—'?'尚未滿五筆':outputs[0][j].textContent+' cm，約 '+outputs[1][j].textContent+' 秒')).join('　／　');
+ $('progress').textContent='實驗進度　'+(i+1)+' ／ '+screens.length;
+ $('prev').disabled=i===0;$('next').textContent=i===screens.length-1?'回到第一步':'下一步 →';
+ window.scrollTo(0,0);
+}
+$('prev').onclick=()=>display(page-1);$('next').onclick=()=>display((page+1)%screens.length);
+const menu=$('menu'),form=menu.querySelector('form'),choices=menu.querySelector('.menu-choices'),menuKey='senses-menu-until';let until=0;
+function refresh(){try{until=Number(localStorage.getItem(menuKey))||until}catch{}const open=Date.now()<until;form.hidden=open;choices.replaceChildren();let last;
+ screens.forEach(({id,title},i)=>{if(id!==last){const h=document.createElement('h3');h.textContent=$(id).querySelector('h2').textContent;choices.append(h);last=id}const free=['book','compare','stroop'].includes(id);const b=button(choices,title,()=>{if(!free&&Date.now()>=until){refresh();return}menu.close();display(i)});b.disabled=!free&&!open;});
+}
+$('contents').onclick=()=>{pauseRound();if(state!=='idle')stop('開啟目錄，本次不計入。');form.reset();menu.querySelector('.menu-error').textContent='';refresh();menu.showModal();menu.scrollTop=0};
+form.onsubmit=e=>{e.preventDefault();if(form.querySelector('input').value!=='feelgood'){menu.querySelector('.menu-error').textContent='密碼不正確';return}until=Date.now()+45*60000;try{localStorage.setItem(menuKey,String(until))}catch{}refresh()};
+menu.querySelector('.close').onclick=()=>menu.close();
+display(0);
