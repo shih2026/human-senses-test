@@ -10,3 +10,17 @@ fieldset label{background:#fffdf5;border:1px solid var(--line);border-radius:8px
 #scores:not(:empty),#averages{background:#e8eee4;border-radius:10px;padding:12px 16px}
 #colors{display:grid;gap:8px}#colors button,#run{width:100%;min-height:54px;font-size:1.25em;font-weight:700;margin:0}#run{margin-top:12px}
 #menu a{color:var(--forest);font-weight:bold}
+.scene{height:300px;background:#eef1e4;border:1px solid #c7cfb8}
+.scene i{top:0;height:202px;width:34px}
+#hand{position:absolute;left:calc(40% + 8px);top:156px;width:clamp(95px,30%,180px);height:auto}
+.mush-talk,.feedback:not(:empty){display:flex;align-items:center;gap:18px;background:none;border:0;padding:0}
+.mush-talk img,.feedback img{width:clamp(44px,11vw,88px);flex:none}
+.mush-talk p,#instruction,#result:not(:empty){position:relative;flex:1;background:#f0f2e6;border:1px solid #a3af93;border-radius:16px;padding:14px 18px;margin:0}
+#instruction:before{content:none}
+.mush-talk p:after{content:"";position:absolute;top:calc(50% - 6px);left:-7px;width:12px;height:12px;background:inherit;border-left:1px solid #a3af93;border-bottom:1px solid #a3af93;transform:rotate(45deg)}
+.feedback:not(:empty){background:#f0f2e6;border:1px solid #a3af93;border-radius:16px;padding:10px 14px}
+.quiz-figure{display:block;max-width:100%;width:190px;margin:12px auto}
+#lookup span strong{display:block}
+#lookup .selected{outline:3px solid #a65b34;outline-offset:-3px;background:#fff4d9}
+#averages>div+div{margin-top:10px}
+#questions table{font-size:clamp(11px,2.9vw,16px)}
