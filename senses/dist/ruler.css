@@ -41,3 +41,9 @@ fieldset label{background:#fffdf5;border:1px solid var(--line);border-radius:8px
 #colorHint{min-height:1.7em}
 #ratings{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:480px){#flow small{font-size:11px}#flow button{font-size:14px}#scores{padding:4px}#scores td{padding:3px;font-size:13px}}
+.scene .ruler-hand,#hand{mix-blend-mode:normal}
+.flowCard{background:#eef1e3;border:1px solid #aebba6;border-radius:9px;text-align:center;padding:9px 3px;font-weight:bold}
+.flowCard img{display:block;width:clamp(40px,12vw,86px);height:clamp(40px,12vw,86px);object-fit:contain;margin:8px auto 0}
+#calculator{background:#edf1e3;padding:16px;border-radius:12px}
+#calcKeys{max-width:360px}
+#repeat{margin:12px 0}

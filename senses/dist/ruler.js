@@ -12,7 +12,7 @@ function guide(){
  const [name,desc]=steps[step];
  $('instruction').textContent=desc;
  $('cue').textContent=name;
- $('guidePic').src='assets/'+['mushroom.png','mushroom-think.png','mushroom-walk.png','mushroom-think.png','mushroom.png','mushroom-laugh.png'][step];
+ $('guidePic').src='assets/'+['mushroom-laugh.png','mushroom-think.png','mushroom-walk.png','mushroom-think.png','mushroom-laugh.png','mushroom-laugh.png'][step];
  $('hand').style.transform='translateX('+(step===2?-8:0)+'px)';
 }
 const body=$('records').tBodies[0],cells=[[],[]],key='senses-ruler-record-v1';
@@ -31,7 +31,8 @@ const calculators=cells.map((col,j)=>{
 let calcPerson, value='', subtotal=null, operation=null, calculated=false;
 function openCalculator(j){
  calcPerson=j;value='';subtotal=null;operation=null;calculated=false;
- $('calcValue').textContent='0';$('calcHint').textContent='';$('calculator').showModal();
+ $('calcValue').textContent='0';$('calcHint').textContent='';$('calculator').hidden=false;
+ $('calculator').querySelector('h2').textContent='平均距離計算機・第 '+(j+1)+' 位同學';
 }
 for(const key of ['7','8','9','+','4','5','6','÷','1','2','3','=','0','.','清除']){
  button($('calcKeys'),key,()=>{
@@ -39,7 +40,7 @@ for(const key of ['7','8','9','+','4','5','6','÷','1','2','3','=','0','.','清�
    else if(['+','÷','='].includes(key)){
      if(value!==''&&operation){
        const operand=Number(value);
-       if(operation==='÷'&&operand===0){$('calcHint').textContent='除數不能是 0。';return}
+       if(operation==='÷'&&operand===0){value='';$('calcHint').textContent='除數不能是 0，請重新輸入。';return}
        value=String(operation==='+'?subtotal+operand:subtotal/operand);
      }
      if(key==='='){operation=null;calculated=true}
@@ -52,13 +53,13 @@ for(const key of ['7','8','9','+','4','5','6','÷','1','2','3','=','0','.','清�
    $('calcValue').textContent=value||String(subtotal??0);
  });
 }
-$('closeCalc').onclick=()=>$('calculator').close();
+$('closeCalc').onclick=()=>$('calculator').hidden=true;
 $('saveMean').onclick=()=>{
  const j=calcPerson, mean=cells[j].reduce((sum,input)=>sum+input.valueAsNumber,0)/5;
- if(!calculated||Math.abs(Number(value)-mean)>0.005){
+ if(!calculated||!Number.isFinite(mean)||!cells[j].every(input=>input.validity.valid)||Math.abs(Number(value)-mean)>0.005){
    $('calcHint').textContent='請先用等號算出五筆總和除以 5 的結果，再核對輸入的數字。';return;
  }
- means[j]=mean;calculators[j].out.textContent=mean.toFixed(2)+' cm';$('calculator').close();
+ means[j]=mean;calculators[j].out.textContent=mean.toFixed(2)+' cm';$('calculator').hidden=true;
 };
 function persist(){
  try{localStorage.setItem(key,JSON.stringify({date:$('date').value,data:cells.map(c=>c.map(e=>e.value)),estimates}))}catch{}
@@ -175,7 +176,7 @@ $('leaveRound').onclick=()=>pauseRound();
 round.addEventListener('cancel',e=>{e.preventDefault();pauseRound()});
 for(const rating of ['沒有','有一點','很明顯'])button($('ratings'),rating,()=>{
  scores.push([elapsed.toFixed(2)+' 秒',rating]);
- mode++;$('reflection').hidden=true;$('run').disabled=false;$('run').hidden=mode===3;roundIntro();
+ mode++;$('reflection').hidden=true;$('run').disabled=false;$('run').hidden=mode===3;$('repeat').hidden=mode!==3;roundIntro();
  const table=document.createElement('table');
  for(const [label,values] of [['測驗條件',conditions],['完成秒數',scores.map(s=>s[0])],['受干擾程度',scores.map(s=>s[1])]]){
    const row=table.insertRow();
@@ -183,12 +184,31 @@ for(const rating of ['沒有','有一點','很明顯'])button($('ratings'),ratin
  }
  $('scores').replaceChildren(table);
 });
+$('repeat').onclick=()=>{
+ mode=0;scores.length=0;$('scores').replaceChildren();
+ $('repeat').hidden=true;$('run').hidden=false;roundIntro();
+};
+function showRecordCopy(){
+ const table=$('recordCopy');
+ table.replaceChildren();
+ const rows=[['項目','第一位同學','第二位同學']];
+ for(let i=0;i<5;i++)rows.push(['第 '+(i+1)+' 次（cm）',...cells.map(col=>col[i].value||'—')]);
+ rows.push(['平均距離（cm）',...means.map(mean=>mean?.toFixed(2)??'—')]);
+ rows.push(['反應時間（秒）',...estimates.map(value=>value||'—')]);
+ rows.forEach((values,i)=>{
+   const row=table.insertRow();
+   values.forEach(value=>{
+     const cell=document.createElement(i===0?'th':'td');cell.textContent=value;row.append(cell);
+   });
+ });
+}
 const screens=[
  {id:"intro",title:"實驗流程"},
  ...steps.map(([title],part)=>({id:'steps',title,part})),
- {id:'sim',title:'螢幕接尺台'},{id:'book',title:'結果紀錄'},{id:'compare',title:'計算與查表'},
+ {id:'sim',title:'螢幕接尺台'},{id:'book',title:'結果紀錄'},{id:'compare',title:'計算與查表'},{id:'transcribe',title:'抄寫實驗紀錄'},
  ...Array.from($('activities').children,(f,part)=>({id:'talk',title:f.querySelector('legend').textContent,part})),
  ...Array.from($('questions').children,(f,part)=>({id:'quiz',title:f.querySelector('legend').textContent,part})),
+ {id:'stroopIntro',title:'認識史特魯普效應'},
  {id:'stroop',title:'史特魯普效應測驗'}
 ];
 let page=0;
@@ -208,6 +228,7 @@ function display(i){
    if(entry.id===id)Array.from($(host).children).forEach((f,j)=>f.hidden=j!==entry.part);
  }
  if(entry.id==='compare')showComparison();
+ if(entry.id==='transcribe')showRecordCopy();
  $('progress').textContent='實驗進度　'+(i+1)+' ／ '+screens.length;
  $('prev').disabled=i===0;$('next').textContent=i===screens.length-1?'回到第一步':'下一步 →';
  window.scrollTo(0,0);
@@ -215,7 +236,7 @@ function display(i){
 $('prev').onclick=()=>display(page-1);$('next').onclick=()=>display((page+1)%screens.length);
 const menu=$('menu'),form=menu.querySelector('form'),choices=menu.querySelector('.menu-choices'),menuKey='senses-menu-until';let until=0;
 function refresh(){try{until=Number(localStorage.getItem(menuKey))||until}catch{}const open=Date.now()<until;form.hidden=open;choices.replaceChildren();let last;
- screens.forEach(({id,title},i)=>{if(id!==last){const h=document.createElement('h3');h.textContent=id==='intro'?'開始探究':$(id).querySelector('h2').textContent;choices.append(h);last=id}const free=['intro','book','compare','stroop'].includes(id);const b=button(choices,title,()=>{if(!free&&Date.now()>=until){refresh();return}menu.close();display(i)});b.disabled=!free&&!open;});
+ screens.forEach(({id,title},i)=>{if(id!==last){const h=document.createElement('h3');h.textContent=id==='intro'?'開始探究':$(id).querySelector('h2').textContent;choices.append(h);last=id}const free=['intro','book','compare','transcribe','stroopIntro','stroop'].includes(id);const b=button(choices,title,()=>{if(!free&&Date.now()>=until){refresh();return}menu.close();display(i)});b.disabled=!free&&!open;});
 }
 $('contents').onclick=()=>{pauseRound();if(state!=='idle')stop('開啟目錄，本次不計入。');form.reset();menu.querySelector('.menu-error').textContent='';refresh();menu.showModal();menu.scrollTop=0};
 form.onsubmit=e=>{e.preventDefault();if(form.querySelector('input').value!=='feelgood'){menu.querySelector('.menu-error').textContent='密碼不正確';return}until=Date.now()+45*60000;try{localStorage.setItem(menuKey,String(until))}catch{}refresh()};
@@ -224,7 +245,11 @@ for(const [title,description,id] of [
  ['接尺步驟','學會雙人接尺','steps'],['實際測試','操作螢幕落尺','sim'],
  ['結果紀錄','填寫距離、計算平均','book'],['史特魯普效應','比較三輪顏色測驗','stroop']
 ]){
- const card=button($('flow'),title,()=>display(screens.findIndex(entry=>entry.id===id)));
+ const card=document.createElement('div');card.className='flowCard';card.textContent=title;
+ $('flow').append(card);
  const caption=document.createElement('small');caption.textContent=description;card.append(caption);
+ const icon=document.createElement('img');icon.alt='';
+ icon.src='assets/'+({steps:'mushroom-walk.png',sim:'mushroom-laugh.png',book:'mushroom-think.png',stroop:'mushroom-walk.png'})[id];
+ card.append(icon);
 }
 display(0);
