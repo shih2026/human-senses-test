@@ -439,6 +439,23 @@
     const link=el("a","閱讀研究摘要 ↗");link.href="https://pubmed.ncbi.nlm.nih.gov/1784499/";link.target="_blank";link.rel="noopener noreferrer";root.append(link);
     select("哪個觀察最能支持皮膚能感受辣椒素刺激？","chili_evidence",["前臂接觸後出現灼熱感","辣椒看起來很紅","食物吃起來很熱"],()=>ctx.ready(!!a.chili_evidence));
   });
+  page(5,"辣椒素如何引起灼熱感？",({root,para,ctx})=>{
+    para("前一頁的受試者只在前臂接觸乳膏，就回報了灼熱感。從皮膚到大腦，中間發生了什麼事？");
+    const diagram=el("ol",undefined,"pain-path");
+    const steps=[
+      ["皮膚接觸辣椒素","辣椒素接觸到皮膚裡的感覺神經末梢。",'<path d="M9 31q13 5 23-16 5-8 11-1 4 13-12 20-12 5-22-3Z" fill="#c77651"/><path d="M40 13q-1-6 6-7"/><path d="M5 42q9-5 18 0t18 0 17 0" stroke="#997d5e"/>'],
+      ["神經末梢偵測刺激","末梢上的 TRPV1 通道受辣椒素刺激而打開，讓帶電粒子流入，促使神經產生訊號。",'<path d="M3 28h20v10h-20m58-10H41v10h20" fill="#d5b88d"/><path d="M31 12v29m-5-6 5 6 5-6"/><circle cx="32" cy="7" r="3" fill="#bb704c"/>'],
+      ["訊號傳往大腦","感覺神經將訊號傳到脊髓，再由脊髓傳往大腦。",'<path d="M4 38l16-10 14 2 14-17m-30 16-1-14m16 15 7 9m7-26 9 1m-9-1 1-8"/><circle cx="20" cy="28" r="5" fill="#c7ad79"/>'],
+      ["感到灼熱或疼痛","大腦處理傳入的訊號，於是我們感覺到皮膚在灼熱，甚至疼痛。",'<path d="M14 35q-10-5-4-14 0-9 10-10 6-8 14-4 10-4 15 5 11 2 9 14 2 10-11 11l-4 8-7-8q-14 5-22-2Z" fill="#d9bc9d"/><path d="M20 15q8-3 6 6m13-9q-6 5-1 9m9-3q7 7-1 10m-28-1q7-4 10 2"/>']
+    ];
+    for(const [title,detail,icon] of steps){
+      const item=el("li");item.innerHTML='<svg viewBox="0 0 64 50" aria-hidden="true"><g fill="none" stroke="#52604c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+icon+'</g></svg>';
+      item.append(el("strong",title),el("p",detail));diagram.append(item);
+    }
+    root.append(diagram);
+    para("皮膚的自由神經末梢本身就能偵測刺激。即使皮膚溫度沒有升高，辣椒素仍能啟動這條痛覺路徑，讓人覺得燙。","station-note");
+    para("你想自己測試看看嗎？");ctx.ready(true);
+  });
   window.senseSummary=function(data){
     const a=data.answers||{},rows=[];
     function add(station,label,value){rows.push({station,label,value:value||"尚未記錄"})}
