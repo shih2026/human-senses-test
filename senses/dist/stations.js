@@ -191,7 +191,7 @@
     slider.oninput=()=>{label.textContent="每秒 "+slider.value+" 格";start()};const play=button(root,"播放",()=>{playing=!playing;play.textContent=playing?"暫停":"播放";start()});ctx.cleanup(()=>clearInterval(timer));
     select("比較剛才三檔，你最先在哪一檔看出連續感？","fps_threshold",["3 FPS","6 FPS","12 FPS","都不明顯","不確定"],()=>ctx.ready(!!a.fps_threshold));
   });
-  function observe(root,ctx,kind,onFinish){
+  function observe(root,ctx,kind,onFinish,label="開始觀察"){
     const dialog=el("dialog"),stage=el("div"),dot=el("span");
     dialog.setAttribute("aria-label","沉浸觀察");root.append(dialog);
     dialog.style.cssText="position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:black;color:white";
@@ -199,21 +199,27 @@
     const figure=el(kind==="ring"?"div":"img");dialog.append(stage);stage.append(figure);
     if(kind==="ring")figure.style.cssText="width:min(65vmin,680px);aspect-ratio:1;border:clamp(45px,15vmin,155px) solid #1977bf;border-radius:50%;box-sizing:border-box";
     else{
+      if(kind==="apple"||kind==="fan"){
+        figure.src="assets/afterimage-"+kind+".svg";
+        figure.alt=kind==="apple"?"紅色蘋果與綠葉":"黃色三葉風扇";
+        figure.style.cssText="width:min(70vmin,680px);height:auto";
+      }else{
       figure.src=kind==="person"?"assets/portrait-negative.jpg":"assets/lilac.gif";
       figure.alt=kind==="person"?"講義中的人物反相照片":"紫色光點環繞中央十字";
       figure.style.cssText="width:100%;height:100%;object-fit:contain;position:absolute";
       if(kind==="lilac")stage.style.background="#bfbfbf";
+      }
     }
     dot.style.cssText="position:absolute;width:8px;height:8px;border-radius:50%;background:#111;border:1px solid white";
     if(kind!=="lilac")stage.append(dot);
     const exit=button(dialog,"停止觀察",()=>dialog.close());
     exit.style.cssText="position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:16px;font-size:16px;min-height:44px;z-index:1";
     let timer;
-    const start=button(root,"開始觀察",()=>{
+    const start=button(root,label,()=>{
       figure.hidden=false;stage.style.background=kind==="lilac"?"#bfbfbf":"black";exit.textContent="停止觀察";
       dialog.showModal();exit.focus();
       if(kind==="lilac"){onFinish();return}
-      timer=setTimeout(()=>{figure.hidden=true;stage.style.background="white";exit.textContent="結束觀察並記錄";onFinish()},10000);
+      timer=setTimeout(()=>{figure.hidden=true;stage.style.background="#f3f3f3";exit.textContent="結束觀察並記錄";onFinish()},10000);
     },"act");
     dialog.addEventListener("close",()=>{clearTimeout(timer);start.focus()});
     ctx.cleanup(()=>{clearTimeout(timer);if(dialog.open)dialog.close()});
@@ -223,15 +229,22 @@
     para("回想怪獸的腳：逐格看時，每一張都是靜止的；接連播放時，大腦把不同位置的腳判讀成移動。這是似動知覺，與看到短暫留下的後像是兩種現象。","station-note");ctx.ready(true);
   });
   page(3,"注視藍色圓環",({root,para,ctx,put,a})=>{
-    para("按開始，讓圓環占滿視野。看著中央小點 10 秒，可以自然眨眼。黑底換成白底後，視線留在原處，看看有什麼變化。");
-    observe(root,ctx,"ring",()=>{put("ring_mode","親自觀察");ctx.ready(true)});
+    para("看著藍色圓環中央的小點 10 秒，可以自然眨眼。背景轉亮時，把視線留在原處，看看留下了什麼。");
+    para("每張圖看一次即可，避免連續反覆注視。看完後先閉上眼睛，輕輕轉動眼球，休息一下。等後像淡去，再決定是否換圖。","station-note");
+    const extras=el("div");extras.hidden=a.ring_mode!=="親自觀察";
+    observe(root,ctx,"ring",()=>{put("ring_mode","親自觀察");extras.hidden=false;ctx.ready(true)});
+    extras.append(el("p","休息好了嗎？可以選一張換看，也可以直接按下一頁。"));
+    for(const [kind,label] of [["apple","換看蘋果"],["fan","換看風扇"]]){
+      observe(extras,ctx,kind,()=>put("observed_"+kind,true),label);
+    }
+    root.append(extras);
     button(root,"看文字示範",()=>{para("示範者看到淡黃色的環形影像，幾秒後逐漸淡去。","station-note");put("ring_mode","觀察示範");ctx.ready(true)});
     ctx.ready(!!a.ring_mode);
   });
   page(3,"剛才留下什麼影像？",({select,a,ctx})=>{
     const check=()=>ctx.ready(!!(a.ring_shape&&a.ring_color));
-    select("我觀察到的形狀","ring_shape",["圓環","其他形狀","沒看到","不確定"],check);
-    select("我觀察到的顏色","ring_color",["偏藍","偏黃或橙","灰白","其他顏色","沒看到或不確定"],check);
+    select("回想第一張藍色圓環，後像是什麼形狀？","ring_shape",["圓環","其他形狀","沒看到","不確定"],check);
+    select("藍色圓環留下什麼顏色？","ring_color",["偏藍","偏黃或橙","灰白","其他顏色","沒看到或不確定"],check);
   });
   page(3,"換成人物反相圖",({root,para,ctx,put,a})=>{
     para("看著照片中央的小點。10 秒後會換成白底，看看留下的人像和原圖有什麼不同。");
