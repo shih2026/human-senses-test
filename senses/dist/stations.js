@@ -373,17 +373,29 @@
     para("下次遇到錯覺，先說清楚自己看見的是長短、明暗，還是移動，再選驗證方式：空間可以對齊端點，明暗可以遮住背景，動感可以找固定位置作比較。","station-note");ctx.ready(true);
   });
   const sampleTouch=[{site:"前臂",points:1,gapMm:0,response:"一點"},{site:"前臂",points:2,gapMm:5,response:"一點"},{site:"前臂",points:2,gapMm:10,response:"兩點"}];
-  page(5,"前臂能分辨幾個接觸點？",({root,para,select,a,ctx})=>{
-    para("兩人一組。受測者把前臂放鬆、掌心朝上；操作者準備乾淨的圓鈍頭鑷子和尺。");
-    const flow=el("ol",undefined,"touch-flow");root.append(flow);
-    const arm='<path d="M8 40Q55 37 102 42l18-12q8-4 6 3l-7 8 30-9q8-1 5 4l-24 10 27-5q7 1 1 6l-27 6 22-1q5 3-2 6l-27 5-22-3Q54 62 8 75" fill="#efd0aa" stroke="#615748" stroke-width="2"/><ellipse cx="63" cy="49" rx="10" ry="6" fill="#cc7656" stroke="#854f3a"/><path d="M63 40V18" stroke="#854f3a"/><text x="63" y="14" text-anchor="middle">前臂內側中段</text>';
+  function touchGuide(parent,kinds){
+    const flow=el("ul",undefined,"touch-flow");parent.append(flow);
+    const arm='<path d="M8 40Q55 37 102 42l18-12q8-4 6 3l-7 8 30-9q8-1 5 4l-24 10 27-5q7 1 1 6l-27 6 22-1q5 3-2 6l-27 5-22-3Q54 62 8 75" fill="#efd0aa" stroke="#615748" stroke-width="2"/><ellipse cx="63" cy="49" rx="10" ry="6" fill="#cc7656" stroke="#854f3a"/><path d="M63 40V18" stroke="#854f3a"/>';
     function tips(distance,label){
       const left=85-distance/2,right=85+distance/2;
       return '<path d="M84 9Q80 30 '+left+' 56M86 9Q90 30 '+right+' 56" fill="none" stroke="#566459" stroke-width="5" stroke-linecap="round"/><path d="M'+left+' 61v9m0-5h'+distance+'m0-4v9" fill="none" stroke="#93583d" stroke-width="2"/><text x="85" y="88" text-anchor="middle">'+label+'</text>';
     }
-    for(const [title,svg,detail] of [["找位置",arm,"每次都在圖中標示的前臂內側區域輕點。"],["量好 1 cm",tips(50,"1 cm"),"用尺量兩個鑷尖中心的距離。"],["調成 0.5 cm",tips(25,"0.5 cm"),"這個間距是前一個的一半。請依實體尺調整。"]]){
-      const item=el("li");item.innerHTML='<svg aria-hidden="true" viewBox="0 0 170 96">'+svg+'</svg>';item.append(el("strong",title),el("p",detail));flow.append(item);
+    const single='<path d="M57 11Q86 24 118 46M57 11Q77 30 85 65" fill="none" stroke="#566459" stroke-width="5" stroke-linecap="round"/><path d="M32 70h110" stroke="#936c50" stroke-width="3"/><circle cx="85" cy="69" r="4" fill="#c77651"/>';
+    const guides={
+      arm:["前臂內側中段",arm,"掌心朝上，在圖中標示的位置輕點。"],
+      0:["單點",single,"微微傾斜鑷子，只有一個圓鈍尖端接觸皮膚。"],
+      10:["雙點・1 cm",tips(50,"1 cm"),"用尺確認兩尖中心相距 1 cm，再同時輕點。"],
+      5:["雙點・0.5 cm",tips(25,"0.5 cm"),"用尺確認兩尖中心相距 0.5 cm，再同時輕點。"]
+    };
+    for(const kind of kinds){
+      const [title,svg,detail]=guides[kind],item=el("li");
+      item.innerHTML='<svg aria-hidden="true" viewBox="0 0 170 96">'+svg+'</svg>';
+      item.append(el("strong",title),el("p",detail));flow.append(item);
     }
+  }
+  page(5,"前臂能分辨幾個接觸點？",({root,para,select,a,ctx})=>{
+    para("兩人一組。受測者把前臂放鬆、掌心朝上；操作者準備乾淨的圓鈍頭鑷子和尺。");
+    touchGuide(root,["arm",0,10,5]);
     para("受測者看向別處。操作者依平板提示，用相近的力道輕點一次，雙點要同時碰到皮膚。只接觸表面，不夾皮膚；若有不適就停止。");
     select("參與方式","touch_mode",["親自受測","閱讀示範紀錄"],()=>ctx.ready(!!a.touch_mode));
   });
@@ -406,7 +418,7 @@
       if(i===-1){area.append(el("p","已完成 6 次，下一頁比較不同間距的紀錄。"));ctx.ready(true);return}
       const t=a.touch_trials[i];area.append(el("p","第 "+(i+1)+"／6 次　測試部位："+t.site,"station-note"));
       const reveal=button(area,"受測者已轉開，顯示給操作者",()=>{
-        reveal.remove();area.append(el("p",t.points===1?"將鑷子稍微傾斜，只用一個圓鈍鑷尖輕點前臂。":"兩個鑷尖相隔 "+(t.gapMm/10)+" cm，同時輕點前臂一次。"));
+        reveal.remove();touchGuide(area,[t.gapMm]);
         area.append(el("strong","受測者回報"));const row=el("div",undefined,"choices");area.append(row);
         for(const value of ["一點","兩點","不確定"])button(row,value,()=>{t.response=value;ctx.save();trial()});
       },"act");
