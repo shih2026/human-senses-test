@@ -12,7 +12,7 @@ function guide(){
  const [name,desc]=steps[step];
  $('instruction').textContent=desc;
  $('cue').textContent=name;
- $('guidePic').src='assets/'+['mushroom-laugh.png','mushroom-think.png','mushroom-walk.png','mushroom-think.png','mushroom-laugh.png','mushroom-laugh.png'][step];
+ $('guidePic').src='assets/'+['mushroom-laugh.png','mushroom-think.png','mushroom-jump.png','mushroom-think.png','mushroom-laugh.png','mushroom-laugh.png'][step];
  $('hand').style.transform='translateX('+(step===2?-8:0)+'px)';
 }
 const body=$('records').tBodies[0],cells=[[],[]],key='senses-ruler-record-v1';
@@ -249,7 +249,7 @@ for(const [title,description,id] of [
  $('flow').append(card);
  const caption=document.createElement('small');caption.textContent=description;card.append(caption);
  const icon=document.createElement('img');icon.alt='';
- icon.src='assets/'+({steps:'mushroom-walk.png',sim:'mushroom-laugh.png',book:'mushroom-think.png',stroop:'mushroom-walk.png'})[id];
+ icon.src='assets/'+({steps:'mushroom-jump.png',sim:'mushroom-laugh.png',book:'mushroom-think.png',stroop:'mushroom-jump.png'})[id];
  card.append(icon);
 }
 display(0);
