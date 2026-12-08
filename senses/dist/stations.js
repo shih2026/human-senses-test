@@ -204,8 +204,8 @@
         figure.alt=kind==="apple"?"紅色蘋果與綠葉":"黃色三葉風扇";
         figure.style.cssText="width:min(70vmin,680px);height:auto";
       }else{
-      figure.src=kind==="person"?"assets/portrait-negative.jpg":"assets/lilac.gif";
-      figure.alt=kind==="person"?"講義中的人物反相照片":"紫色光點環繞中央十字";
+      figure.src=kind==="dog"?"assets/dog-negative.jpg":kind==="person"?"assets/portrait-negative.jpg":"assets/lilac.gif";
+      figure.alt=kind==="dog"?"講義中的小狗反相照片":kind==="person"?"講義中的人物反相照片":"紫色光點環繞中央十字";
       figure.style.cssText="width:100%;height:100%;object-fit:contain;position:absolute";
       if(kind==="lilac")stage.style.background="#bfbfbf";
       }
@@ -248,7 +248,10 @@
   });
   page(3,"換成人物反相圖",({root,para,ctx,put,a})=>{
     para("看著照片中央的小點。10 秒後會換成白底，看看留下的人像和原圖有什麼不同。");
-    observe(root,ctx,"person",()=>{put("person_mode","親自觀察");ctx.ready(true)});
+    const extra=el("div");extra.hidden=a.person_mode!=="親自觀察";
+    observe(root,ctx,"person",()=>{put("person_mode","親自觀察");extra.hidden=false;ctx.ready(true)});
+    extra.append(el("p","先閉眼休息，等人像淡去。接著可以換看小狗，也可以直接按下一頁。"));
+    observe(extra,ctx,"dog",()=>put("observed_dog",true),"換看小狗");root.append(extra);
     button(root,"看文字示範",()=>{para("示範者看到人像短暫浮現，原來偏藍的區域變得較暖。","station-note");put("person_mode","觀察示範");ctx.ready(true)});
     ctx.ready(!!a.person_mode);
   });
