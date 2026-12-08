@@ -372,22 +372,27 @@
     }
     para("下次遇到錯覺，先說清楚自己看見的是長短、明暗，還是移動，再選驗證方式：空間可以對齊端點，明暗可以遮住背景，動感可以找固定位置作比較。","station-note");ctx.ready(true);
   });
-  const sampleTouch=[
-    {site:"指腹",points:1,gapMm:0,response:"一點"},{site:"指腹",points:2,gapMm:10,response:"兩點"},
-    {site:"前臂",points:1,gapMm:0,response:"一點"},{site:"前臂",points:2,gapMm:10,response:"一點"}
-  ];
-  page(7,"分辨一點或兩點",({para,select,a,ctx})=>{
-    para("請夥伴用乾淨的圓鈍教具，先輕碰指腹，再測前臂。你轉開視線，只回報「一點、兩點或不確定」。兩端同時輕觸，不壓痛皮膚。有不適可隨時停止。");
-    para("每個部位有 6 次。夥伴按平板記下你的結果，完成後交換角色，另一人用自己的紀錄操作。","station-note");
-    select("這一站的參與方式","touch_mode",["親自受測","閱讀示範紀錄"],()=>ctx.ready(!!a.touch_mode));
+  const sampleTouch=[{site:"前臂",points:1,gapMm:0,response:"一點"},{site:"前臂",points:2,gapMm:5,response:"一點"},{site:"前臂",points:2,gapMm:10,response:"兩點"}];
+  page(5,"前臂能分辨幾個接觸點？",({root,para,select,a,ctx})=>{
+    para("兩人一組。受測者把前臂放鬆、掌心朝上；操作者準備乾淨的圓鈍頭鑷子和尺。");
+    const flow=el("ol",undefined,"touch-flow");root.append(flow);
+    const arm='<path d="M8 40Q55 37 102 42l18-12q8-4 6 3l-7 8 30-9q8-1 5 4l-24 10 27-5q7 1 1 6l-27 6 22-1q5 3-2 6l-27 5-22-3Q54 62 8 75" fill="#efd0aa" stroke="#615748" stroke-width="2"/><ellipse cx="63" cy="49" rx="10" ry="6" fill="#cc7656" stroke="#854f3a"/><path d="M63 40V18" stroke="#854f3a"/><text x="63" y="14" text-anchor="middle">前臂內側中段</text>';
+    function tips(distance,label){
+      const left=85-distance/2,right=85+distance/2;
+      return '<path d="M84 9Q80 30 '+left+' 56M86 9Q90 30 '+right+' 56" fill="none" stroke="#566459" stroke-width="5" stroke-linecap="round"/><path d="M'+left+' 61v9m0-5h'+distance+'m0-4v9" fill="none" stroke="#93583d" stroke-width="2"/><text x="85" y="88" text-anchor="middle">'+label+'</text>';
+    }
+    for(const [title,svg,detail] of [["找位置",arm,"每次都在圖中標示的前臂內側區域輕點。"],["量好 1 cm",tips(50,"1 cm"),"用尺量兩個鑷尖中心的距離。"],["調成 0.5 cm",tips(25,"0.5 cm"),"這個間距是前一個的一半。請依實體尺調整。"]]){
+      const item=el("li");item.innerHTML='<svg aria-hidden="true" viewBox="0 0 170 96">'+svg+'</svg>';item.append(el("strong",title),el("p",detail));flow.append(item);
+    }
+    para("受測者看向別處。操作者依平板提示，用相近的力道輕點一次，雙點要同時碰到皮膚。只接觸表面，不夾皮膚；若有不適就停止。");
+    select("參與方式","touch_mode",["親自受測","閱讀示範紀錄"],()=>ctx.ready(!!a.touch_mode));
   });
   function makeTrials(){
-    const out=[];for(const site of ["指腹","前臂"]){
-      const trials=[0,0,5,5,10,10].map(gapMm=>({site,points:gapMm?2:1,gapMm,response:null}));
-      for(let i=trials.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trials[i],trials[j]]=[trials[j],trials[i]]}out.push(...trials)
-    }return out;
+    const trials=[0,0,5,5,10,10].map(gapMm=>({site:"前臂",points:gapMm?2:1,gapMm,response:null}));
+    for(let i=trials.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trials[i],trials[j]]=[trials[j],trials[i]]}
+    return trials;
   }
-  page(7,"請受測者看向別處",({root,para,a,ctx,put})=>{
+  page(5,"請受測者看向別處",({root,para,a,ctx,put})=>{
     const area=el("div",undefined,"experiment");root.append(area);
     function demo(){
       area.replaceChildren();area.append(el("p","教學示例（模擬資料）","station-note"));
@@ -395,31 +400,36 @@
       ctx.ready(true);
     }
     if(a.touch_mode==="閱讀示範紀錄"){demo();return}
-    if(!Array.isArray(a.touch_trials)||a.touch_trials.length!==12)put("touch_trials",makeTrials());
+    if(!Array.isArray(a.touch_trials)||a.touch_trials.length!==6)put("touch_trials",makeTrials());
     function trial(){
       area.replaceChildren();const i=a.touch_trials.findIndex(t=>!t.response);
-      if(i===-1){area.append(el("p","已完成 12 次，下一頁比較兩個部位。"));ctx.ready(true);return}
-      const t=a.touch_trials[i];area.append(el("p","第 "+(i+1)+"／12 次　測試部位："+t.site,"station-note"));
+      if(i===-1){area.append(el("p","已完成 6 次，下一頁比較不同間距的紀錄。"));ctx.ready(true);return}
+      const t=a.touch_trials[i];area.append(el("p","第 "+(i+1)+"／6 次　測試部位："+t.site,"station-note"));
       const reveal=button(area,"受測者已轉開，顯示給操作者",()=>{
-        reveal.remove();area.append(el("p",t.points===1?"用一個鈍頭輕觸一次。":"將兩個鈍頭相隔 "+t.gapMm+" mm，同時輕觸一次。"));
+        reveal.remove();area.append(el("p",t.points===1?"將鑷子稍微傾斜，只用一個圓鈍鑷尖輕點前臂。":"兩個鑷尖相隔 "+(t.gapMm/10)+" cm，同時輕點前臂一次。"));
         area.append(el("strong","受測者回報"));const row=el("div",undefined,"choices");area.append(row);
         for(const value of ["一點","兩點","不確定"])button(row,value,()=>{t.response=value;ctx.save();trial()});
       },"act");
       button(area,"停止接觸，改讀示範",()=>{put("touch_mode","閱讀示範紀錄");demo()});
     }trial();
   });
-  page(7,"同樣的間距，兩處皮膚分得清嗎？",({root,para,a,ctx})=>{
-    const demo=a.touch_mode==="閱讀示範紀錄",trial=demo?sampleTouch:(a.touch_trials||[]);
-    if(demo)para("以下為教學示例。","station-note");
-    const table=el("table");table.innerHTML="<thead><tr><th>實際刺激</th><th>指腹答對</th><th>前臂答對</th></tr></thead>";const body=el("tbody");table.append(body);root.append(table);
-    for(const gap of [...new Set(trial.map(t=>t.gapMm))].sort((x,y)=>x-y)){const tr=el("tr");tr.append(el("th",gap?("兩點・"+gap+" mm"):"單點對照"));for(const site of ["指腹","前臂"]){const rows=trial.filter(t=>t.site===site&&t.gapMm===gap);tr.append(el("td",rows.filter(t=>t.response===(gap?"兩點":"一點")).length+"／"+rows.length))}body.append(tr)}
-    para("把相同間距的結果放在一起比較。感覺神經末梢的分布和感受區大小會影響兩點辨別；實際接觸兩點時，有時會感覺成一點。");ctx.ready(true);
+  page(5,"間距變小，兩點還分得清嗎？",({root,para,a,ctx})=>{
+    const demo=a.touch_mode==="閱讀示範紀錄", trials=demo?sampleTouch:(a.touch_trials||[]);
+    para(demo?"以下是示範資料。":"以下是你在前臂測試時的回報。");
+    const table=el("table");table.innerHTML="<thead><tr><th>實際刺激</th><th>感覺一點</th><th>感覺兩點</th><th>不確定</th></tr></thead>";
+    const body=table.createTBody();root.append(table);
+    for(const gap of [0,10,5]){
+      const row=body.insertRow();row.append(el("th",gap?"雙點・"+gap/10+" cm":"單點對照"));
+      for(const value of ["一點","兩點","不確定"])row.append(el("td",trials.filter(t=>t.gapMm===gap&&t.response===value).length+" 次"));
+    }
+    para("對照兩列雙點紀錄：實際碰到兩個鑷尖時，你每次都感覺到兩點嗎？");
+    para("當兩個刺激來源很接近時，前臂有可能分辨不出來，把兩點感覺成一點。每個人、每次測試的結果都可能不同。","station-note");ctx.ready(true);
   });
-  page(5,"皮膚也會覺得辣嗎？",({para,a,select,ctx})=>{
+  page(6,"皮膚也會覺得辣嗎？",({para,a,select,ctx})=>{
     para("切辣椒時，手有時會感到灼熱。這一站透過研究資料測試你的預測，請讓辣椒留在桌上。");
     select("如果皮膚接觸辣椒素，我預測……","chili_guess",["皮膚可能感到灼熱","只有舌頭感覺得到","不確定"],()=>ctx.ready(!!a.chili_guess));
   });
-  page(5,"哪項觀察支持你的解釋？",({root,para,a,select,ctx})=>{
+  page(6,"哪項觀察支持你的解釋？",({root,para,a,select,ctx})=>{
     para("有一項研究想知道，皮膚接觸辣椒素會產生什麼感覺。研究人員請每位受試者用自己的兩側前臂做比較。");
     const diagram=el("figure",undefined,"study-design");root.append(diagram);
     diagram.append(el("figcaption","實驗設計｜同一人、相同面積的兩處皮膚"));
@@ -439,7 +449,7 @@
     const link=el("a","閱讀研究摘要 ↗");link.href="https://pubmed.ncbi.nlm.nih.gov/1784499/";link.target="_blank";link.rel="noopener noreferrer";root.append(link);
     select("哪個觀察最能支持皮膚能感受辣椒素刺激？","chili_evidence",["前臂接觸後出現灼熱感","辣椒看起來很紅","食物吃起來很熱"],()=>ctx.ready(!!a.chili_evidence));
   });
-  page(5,"辣椒素如何引起灼熱感？",({root,para,ctx})=>{
+  page(6,"辣椒素如何引起灼熱感？",({root,para,ctx})=>{
     para("前一頁的受試者只在前臂接觸乳膏，就回報了灼熱感。從皮膚到大腦，中間發生了什麼事？");
     const diagram=el("ol",undefined,"pain-path");
     const steps=[
@@ -454,7 +464,7 @@
     }
     root.append(diagram);
     para("皮膚的自由神經末梢本身就能偵測刺激。即使皮膚溫度沒有升高，辣椒素仍能啟動這條痛覺路徑，讓人覺得燙。","station-note");
-    para("你想自己測試看看嗎？");ctx.ready(true);
+    ctx.ready(true);
   });
   window.senseSummary=function(data){
     const a=data.answers||{},rows=[];
@@ -468,9 +478,8 @@
     add(4,"水平線預測",a.illusion_length);add(4,"灰階預測",a.illusion_light);
     add(3,"人物反相圖",a.person_result);add(4,"花圈裡的圓形",a.illusion_circle);add(4,"鐵軌上的橫木",a.illusion_track);add(3,"紫點追逐",a.illusion_lilac?.join("、"));
 
-    add(5,"辣椒預測",a.chili_guess);add(5,"支持的證據",a.chili_evidence);
+    add(5,"前臂兩點辨別",a.touch_mode);add(5,"已回報試次",String((a.touch_trials||[]).filter(t=>t.response).length));add(6,"辣椒預測",a.chili_guess);add(6,"支持的證據",a.chili_evidence);
     return rows;
   };
-  window.touchPages=pages.filter(p=>p.station===7);
-  window.pages=pages.filter(p=>p.station!==7).sort((a,b)=>a.station-b.station);
+  window.pages=pages;
 })();
