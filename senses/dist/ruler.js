@@ -266,7 +266,25 @@ function display(i){
 $('prev').onclick=()=>display(page-1);$('next').onclick=()=>display((page+1)%screens.length);
 const menu=$('menu'),form=menu.querySelector('form'),choices=menu.querySelector('.menu-choices'),menuKey='senses-menu-until';let until=0;
 function refresh(){try{until=Number(localStorage.getItem(menuKey))||until}catch{}const open=Date.now()<until;form.hidden=open;choices.replaceChildren();let last;
- screens.forEach(({id,title},i)=>{if(id!==last){const h=document.createElement('h3');h.textContent=id==='intro'?'開始探究':$(id).querySelector('h2').textContent;choices.append(h);last=id}const free=['intro','book','compare','transcribe','stroopIntro','stroop'].includes(id)||id.startsWith('reaction-');const b=button(choices,title,()=>{if(!free&&Date.now()>=until){refresh();return}menu.close();display(i)});b.disabled=!free&&!open;});
+ screens.forEach(({id,title},i)=>{
+   const reaction=id.startsWith('reaction-');
+   const stroop=id==='stroopIntro'||id==='stroop';
+   const group=reaction?'reaction':stroop?'stroop':id;
+   if(group!==last){
+     const h=document.createElement('h3');
+     if(reaction)h.textContent='反應測試';
+     else if(stroop)h.textContent='史特魯普效應Stroop Effect';
+     else h.textContent=id==='intro'?'開始探究':$(id).querySelector('h2').textContent;
+     choices.append(h);
+     last=group;
+   }
+   const free=reaction||stroop||['intro','book','compare','transcribe'].includes(id);
+   const entry=button(choices,title,()=>{
+     if(!free&&Date.now()>=until){refresh();return}
+     menu.close();display(i);
+   });
+   entry.disabled=!free&&!open;
+ });
 }
 $('contents').onclick=()=>{reactionTests.pause();pauseRound();if(state!=='idle')stop('開啟目錄，本次不計入。');form.reset();menu.querySelector('.menu-error').textContent='';refresh();menu.showModal();menu.scrollTop=0};
 form.onsubmit=e=>{e.preventDefault();if(form.querySelector('input').value!=='feelgood'){menu.querySelector('.menu-error').textContent='密碼不正確';return}until=Date.now()+45*60000;try{localStorage.setItem(menuKey,String(until))}catch{}refresh()};

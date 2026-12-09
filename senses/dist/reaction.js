@@ -141,7 +141,7 @@ function makeReactionTests(){
      if(index===schedule.length){finish();return}
      phase='waiting';dot.hidden=false;dot.className='reaction-red';picture.hidden=true;
      pad.setAttribute('aria-label','紅圓，等待目標');
-     status.textContent='已完成 '+index+'／'+schedule.length+' 次呈現';
+     status.textContent='';
      timer=setTimeout(()=>{
        frame=requestAnimationFrame(timestamp=>{
          const stimulus=schedule[index];
@@ -186,7 +186,7 @@ function makeReactionTests(){
        const time=(performance.now()-onset)/1000;
        times.push(time);index++;clear();phase='feedback';
        dot.hidden=picture.hidden=true;reading.hidden=false;
-       reading.textContent=seconds(time);status.textContent='第 '+times.length+' 次反應 '+seconds(time);
+       reading.textContent=seconds(time);
        pad.setAttribute('aria-label','本次反應 '+seconds(time));
        updateProgress();
        timer=setTimeout(next,900);
