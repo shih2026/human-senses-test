@@ -60,3 +60,14 @@ fieldset label{background:#fffdf5;border:1px solid var(--line);border-radius:8px
 .reaction-times li{background:#e8eee4;padding:8px;border-radius:8px}
 .reaction-times li{flex:1 1 110px}
 .reaction-bar{display:block;height:5px;margin-top:6px;background:#6c8a68;border-radius:5px}
+.reaction-progress{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:16px;font-variant-numeric:tabular-nums}
+.reaction-progress progress{width:100%;height:12px;accent-color:#4a7654}
+.reaction-pad .reaction-reading{display:grid;place-items:center;width:clamp(134px,30vw,208px);aspect-ratio:1;border-radius:50%;background:#dceadd;color:#284e35;font-size:clamp(25px,5vw,44px);font-variant-numeric:tabular-nums}
+.reaction-trend{background:#f0f3e8;border:1px solid #cad6c6;border-radius:14px;margin:16px 0;padding:12px}
+.reaction-trend figcaption{font-weight:700}
+.reaction-trend small{font-weight:400;margin-left:8px}
+.reaction-trend canvas{display:block;width:100%;max-width:560px;margin:auto;height:auto}
+.reaction-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.reaction-summary div{background:#e8eee4;border-radius:10px;padding:10px;text-align:center}
+.reaction-summary dd{margin:4px 0 0;color:var(--forest);font-size:clamp(17px,3vw,26px);font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.reaction-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
