@@ -289,7 +289,7 @@
   page(6,"對齊端點，檢查線長",({para,root,ctx})=>{
     lines(root,true);para("兩條虛線都通過上下兩條水平線的端點。箭翼方向會影響我們對長度的判斷。");ctx.ready(true);
   });
-  function photoTest(id,title,instruction,question,options,explanation){
+  function photoTest(id,title,instruction,question,options,explanation,compare){
     const key="illusion_"+id;
     function display(root){
       const img=el("img");img.src="assets/illusion-"+id+".webp";img.alt=title;
@@ -299,10 +299,26 @@
       para(instruction);display(root);select(question,key,options,()=>ctx.ready(!!a[key]));
     });
     page(6,"再看一次："+title,({root,para,ctx})=>{
-      display(root);para(explanation,"station-note");ctx.ready(true);
+      (compare || display)(root);para(explanation,"station-note");ctx.ready(true);
     });
   }
-  photoTest("wall","黑白磚牆的灰線","從左到右看兩排磚之間的細灰線。","灰線看起來怎麼排列？",["彼此平行","有些向上或向下傾斜","不確定"],"試著用紙邊沿著一條灰線比對，再上下平移到另一條。灰線彼此平行；上下排錯開的黑白磚，讓灰線看起來有了斜度。這是咖啡館牆錯覺。");
+  function compareWall(root){
+    const figure=el("figure",undefined,"wall-comparison");
+    const original=el("img"),lines=el("img",undefined,"wall-lines");
+    original.src="assets/illusion-wall.webp";original.alt="交錯排列的黑白磚與灰線";
+    lines.src="assets/illusion-wall-lines.svg";lines.alt="移除黑磚後留下的平行灰線";
+    figure.append(original,lines);
+    const label=el("label","拖曳滑桿，逐步移除黑磚");
+    const slider=el("input");slider.type="range";slider.min="0";slider.max="100";slider.value="50";
+    function update(){
+      figure.style.setProperty("--reveal",slider.value+"%");
+      slider.setAttribute("aria-valuetext","已移除 "+slider.value+"% 的磚牆");
+      lines.hidden=slider.value==="0";original.alt=slider.value==="100"?"":"交錯排列的黑白磚與灰線";
+    }
+    slider.addEventListener("input",update);update();
+    label.append(slider);root.append(figure,label);
+  }
+  photoTest("wall","黑白磚牆的灰線","從左到右看兩排磚之間的細灰線。","灰線看起來怎麼排列？",["彼此平行","有些向上或向下傾斜","不確定"],"沿著同一條灰線，比較滑桿兩側。移除黑磚後，可以看出灰線彼此平行。上下排錯開的黑白磚讓灰線看起來傾斜，這是咖啡館牆錯覺。",compareWall);
   function compareDiagram(title,key,question,choices,draw,explanation){
     const display=(root,revealed)=>{
       const stage=el("div",undefined,"stage");
