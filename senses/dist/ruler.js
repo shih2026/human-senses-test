@@ -237,7 +237,8 @@ const screens=[
  ...Array.from($('questions').children,(f,part)=>({id:'quiz',title:f.querySelector('legend').textContent,part})),
  {id:'stroopIntro',title:'認識史特魯普效應'},
  {id:'stroop',title:'史特魯普效應測驗'},
- ...reactionTests.screens
+ ...reactionTests.screens,
+ {id:"whack",title:"敲蘑菇"}
 ];
 let page=0;
 function pauseRound(){
@@ -245,10 +246,22 @@ function pauseRound(){
  if(document.fullscreenElement===round)document.exitFullscreen().catch(()=>{});
  if(round.open)round.close();
 }
+const whack=makeWhackGame();
+const menu=$('menu'), form=menu.querySelector('form'), choices=menu.querySelector('.menu-choices');
+const accessKey='ruler-extension-access';
+let unlock={};
+try{unlock=JSON.parse(localStorage.getItem(accessKey))||{}}catch{}
+function allowed(role){return Date.now()<Number(unlock[role])}
+function extension(id){return id==='whack'||id.startsWith('stroop')||id.startsWith('reaction-')}
+function canPlay(){return allowed('student')||allowed('teacher')}
 function display(i){
+ const entry=screens[i];if(!entry)return;
+ if(extension(entry.id)&&!canPlay()){
+   openRulerMenu('請輸入學生或老師密碼，解鎖延伸活動。');return;
+ }
+ whack.stop();
  reactionTests.pause();
  pauseRound();
- const entry=screens[i];if(!entry)return;
  if(state!=='idle')stop('離開觀察窗，本次不計入。');
  page=i;document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==entry.id);
  document.querySelector('.intro').hidden=i!==0;
@@ -264,8 +277,9 @@ function display(i){
  window.scrollTo(0,0);
 }
 $('prev').onclick=()=>display(page-1);$('next').onclick=()=>display((page+1)%screens.length);
-const menu=$('menu'),form=menu.querySelector('form'),choices=menu.querySelector('.menu-choices'),menuKey='senses-menu-until';let until=0;
-function refresh(){try{until=Number(localStorage.getItem(menuKey))||until}catch{}const open=Date.now()<until;form.hidden=open;choices.replaceChildren();let last;
+function refresh(){
+ form.hidden=allowed('teacher');
+ choices.replaceChildren();let last;
  screens.forEach(({id,title},i)=>{
    const reaction=id.startsWith('reaction-');
    const stroop=id==='stroopIntro'||id==='stroop';
@@ -278,16 +292,37 @@ function refresh(){try{until=Number(localStorage.getItem(menuKey))||until}catch{
      choices.append(h);
      last=group;
    }
-   const free=reaction||stroop||['intro','book','compare','transcribe'].includes(id);
+   const permitted=()=>extension(id)?canPlay():allowed('teacher')||['intro','book','compare','transcribe'].includes(id);
    const entry=button(choices,title,()=>{
-     if(!free&&Date.now()>=until){refresh();return}
+     if(!permitted()){refresh();return}
      menu.close();display(i);
    });
-   entry.disabled=!free&&!open;
+   entry.disabled=!permitted();
  });
 }
-$('contents').onclick=()=>{reactionTests.pause();pauseRound();if(state!=='idle')stop('開啟目錄，本次不計入。');form.reset();menu.querySelector('.menu-error').textContent='';refresh();menu.showModal();menu.scrollTop=0};
-form.onsubmit=e=>{e.preventDefault();if(form.querySelector('input').value!=='feelgood'){menu.querySelector('.menu-error').textContent='密碼不正確';return}until=Date.now()+45*60000;try{localStorage.setItem(menuKey,String(until))}catch{}refresh()};
+function openRulerMenu(message=''){
+ whack.stop();reactionTests.pause();pauseRound();
+ if(state!=='idle')stop('開啟目錄，本次不計入。');
+ form.reset();menu.querySelector('.menu-error').textContent=message;refresh();
+ if(!menu.open)menu.showModal();
+ menu.scrollTop=0;
+}
+$('contents').onclick=()=>openRulerMenu();
+form.onsubmit=event=>{
+ event.preventDefault();
+ const password=form.querySelector('input').value;
+ const role=password==='ruler'?'student':password==='rulertest'?'teacher':null;
+ if(!role){menu.querySelector('.menu-error').textContent='密碼不正確';return}
+ unlock[role]=Date.now()+45*60000;
+ try{localStorage.setItem(accessKey,JSON.stringify(unlock))}catch{}
+ form.reset();menu.querySelector('.menu-error').textContent='已解鎖';refresh();
+};
+window.setInterval(()=>{
+ if(extension(screens[page].id)&&!canPlay()){
+   display(screens.findIndex(entry=>entry.id==='transcribe'));
+   openRulerMenu('解鎖時間已到，請重新輸入密碼。');
+ }
+},1000);
 menu.querySelector('.close').onclick=()=>menu.close();
 for(const [title,description,id] of [
  ['接尺步驟','學會雙人接尺','steps'],['實際測試','操作螢幕落尺','sim'],

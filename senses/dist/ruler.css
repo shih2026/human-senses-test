@@ -73,3 +73,21 @@ fieldset label{background:#fffdf5;border:1px solid var(--line);border-radius:8px
 @media(max-width:480px){.reaction-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .reaction-status:empty{display:none}
+.whack-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--forest);font-variant-numeric:tabular-nums}
+#whack progress{width:100%;height:12px;accent-color:#4a7654;margin:12px 0}
+.whack-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#e4ead8;border-radius:16px;padding:12px}
+.whack-board button{position:relative;isolation:isolate;min-width:0;height:clamp(74px,15vh,132px);padding:0;background:#d8e2c9;border:1px solid #acb99e;overflow:hidden}
+.whack-board button:disabled{opacity:1}
+.whack-window{position:absolute;inset:4% 8% 22%;overflow:hidden}
+.whack-window img{height:100%;max-width:100%;object-fit:contain;transform:translateY(105%);transition:transform .15s ease-out}
+.has-mushroom .whack-window img{transform:translateY(0)}
+.whack-rim{position:absolute;inset:auto 14% 10%;height:20%;z-index:-1;border-radius:50%;background:#594535;box-shadow:0 4px 0 #a69475}
+.whack-mallet,.whack-pop{position:absolute;pointer-events:none;opacity:0}
+.whack-mallet{width:55%;height:95%;object-fit:contain;top:0;right:3%;transform-origin:80% 85%}
+.whack-pop{left:3%;right:3%;top:6%;z-index:2;font-size:clamp(11px,2.6vw,17px);font-weight:800;color:#283d2d;background:#fff7df;border-radius:7px}
+.striking .whack-mallet{animation:whack-swing .42s both}
+.striking .whack-pop{animation:whack-pop .88s both}
+@keyframes whack-swing{0%{opacity:1;transform:rotate(40deg) translateY(-26%)}48%{opacity:1;transform:rotate(-34deg) translateY(7%)}100%{opacity:0;transform:rotate(-20deg)}}
+@keyframes whack-pop{0%,75%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.whack-result{text-align:center;background:#e7eee1;border:1px solid #b3c6ad;border-radius:16px;padding:20px;color:var(--forest)}
+.whack-result strong{display:block;font-size:clamp(52px,12vw,105px);line-height:1.2}
