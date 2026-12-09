@@ -161,7 +161,7 @@
       }
     }
   }));
-  page(2,"一格一格，看怪獸走路",({root,para,ctx,put,a})=>{
+  page(4,"一格一格，看怪獸走路",({root,para,ctx,put,a})=>{
     para("按「下一格」，留意暴龍的腳與尾巴在哪裡改變。");
     const stage=el("div",undefined,"stage"),img=el("img",undefined,"dino"),caption=el("span");img.alt="學習島暴龍的走路姿勢";stage.append(img,caption);root.append(stage);
     let i=a.fps_frame||0;function show(){img.src="assets/dino-"+i+".png";caption.textContent="第 "+(i+1)+" 格／共 6 格"}show();
@@ -170,7 +170,7 @@
     ctx.ready(!!a.fps_stepped);
   });
   for(const fps of [3,6,12]){
-    page(2,"觀察每秒 "+fps+" 格的暴龍",({root,para,ctx,put,a,select})=>{
+    page(4,"觀察每秒 "+fps+" 格的暴龍",({root,para,ctx,put,a,select})=>{
       para("按播放後，記下腿部動作看起來有多連續。各檔的步伐週期相同。");
       const stage=el("div",undefined,"stage"),img=el("img",undefined,"dino");img.alt="暴龍走路動畫";img.src="assets/dino-0.png";stage.append(img);root.append(stage);
       let timer;const seen="fps_seen"+fps,key="fps_"+fps;
@@ -183,7 +183,7 @@
       select("我的觀察",key,["像一張張圖","有點跳","看起來連續","不確定"],check);
     });
   }
-  page(2,"哪一檔開始有連續感？",({root,para,a,ctx,select})=>{
+  page(4,"哪一檔開始有連續感？",({root,para,a,ctx,select})=>{
     para("FPS 表示每秒顯示的影格數。你也可以拉動滑桿試播，比較畫格的跳動幅度。");
     const stage=el("div",undefined,"stage"),img=el("img",undefined,"dino");img.src="assets/dino-0.png";img.alt="自由調整的暴龍動畫";stage.append(img);root.append(stage);
     const label=el("label","每秒 6 格"),slider=el("input");slider.type="range";slider.min=2;slider.max=12;slider.value=6;slider.setAttribute("aria-label","每秒影格數");root.append(label,slider);
@@ -224,11 +224,11 @@
     dialog.addEventListener("close",()=>{clearTimeout(timer);start.focus()});
     ctx.cleanup(()=>{clearTimeout(timer);if(dialog.open)dialog.close()});
   }
-  page(2,"為什麼影像會短暫留下？",({para,ctx})=>{
+  page(4,"為什麼影像會短暫留下？",({para,ctx})=>{
     para("光線離開後，視覺系統對剛才光刺激的反應仍會延續一小段時間。如果留下的影像和原圖明暗方向相同，例如亮的地方仍然亮，這種現象稱為正片後像。");
     para("回想怪獸的腳：逐格看時，每一張都是靜止的；接連播放時，大腦把不同位置的腳判讀成移動。這是似動知覺，與看到短暫留下的後像是兩種現象。","station-note");ctx.ready(true);
   });
-  page(3,"注視藍色圓環",({root,para,ctx,put,a})=>{
+  page(5,"注視藍色圓環",({root,para,ctx,put,a})=>{
     para("看著藍色圓環中央的小點 10 秒，可以自然眨眼。背景轉亮時，把視線留在原處，看看留下了什麼。");
     para("每張圖看一次即可，避免連續反覆注視。看完後先閉上眼睛，輕輕轉動眼球，休息一下。等後像淡去，再決定是否換圖。","station-note");
     const extras=el("div");extras.hidden=a.ring_mode!=="親自觀察";
@@ -241,12 +241,12 @@
     button(root,"看文字示範",()=>{para("示範者看到淡黃色的環形影像，幾秒後逐漸淡去。","station-note");put("ring_mode","觀察示範");ctx.ready(true)});
     ctx.ready(!!a.ring_mode);
   });
-  page(3,"剛才留下什麼影像？",({select,a,ctx})=>{
+  page(5,"剛才留下什麼影像？",({select,a,ctx})=>{
     const check=()=>ctx.ready(!!(a.ring_shape&&a.ring_color));
     select("回想第一張藍色圓環，後像是什麼形狀？","ring_shape",["圓環","其他形狀","沒看到","不確定"],check);
     select("藍色圓環留下什麼顏色？","ring_color",["偏藍","偏黃或橙","灰白","其他顏色","沒看到或不確定"],check);
   });
-  page(3,"換成人物反相圖",({root,para,ctx,put,a})=>{
+  page(5,"換成人物反相圖",({root,para,ctx,put,a})=>{
     para("看著照片中央的小點。10 秒後會換成白底，看看留下的人像和原圖有什麼不同。");
     const extra=el("div");extra.hidden=a.person_mode!=="親自觀察";
     observe(root,ctx,"person",()=>{put("person_mode","親自觀察");extra.hidden=false;ctx.ready(true)});
@@ -255,26 +255,26 @@
     button(root,"看文字示範",()=>{para("示範者看到人像短暫浮現，原來偏藍的區域變得較暖。","station-note");put("person_mode","觀察示範");ctx.ready(true)});
     ctx.ready(!!a.person_mode);
   });
-  page(3,"白底上浮現了什麼？",({select,a,ctx})=>{
+  page(5,"白底上浮現了什麼？",({select,a,ctx})=>{
     select("人物的後像看起來如何？","person_result",["顏色接近一般照片","看得到輪廓，顏色不明顯","其他變化","沒有看到或不確定"],()=>ctx.ready(!!a.person_result));
   });
-  page(3,"為什麼會出現負片後像？",({para,ctx})=>{
+  page(5,"為什麼會出現負片後像？",({para,ctx})=>{
     para("持續注視色彩時，視覺系統逐漸適應這個刺激。轉到白底時，原位置可能短暫出現偏向互補色的影像。藍色圓環可能留下偏黃的圓環，反相照片也可能浮現接近自然色的人像。");ctx.ready(true);
   });
-  page(3,"紫色光點追逐",({root,para,a,put,ctx})=>{
+  page(5,"紫色光點追逐",({root,para,a,put,ctx})=>{
     para("把目光停在中央十字，留意周圍光點。觀察後按「停止觀察」。");
     observe(root,ctx,"lilac",()=>{put("illusion_lilacMode","親自觀察");ctx.ready(true)});
     button(root,"看文字示範",()=>{para("示範者看見缺口繞行，偶爾出現淡綠光點，周圍紫點漸淡。","station-note");put("illusion_lilacMode","觀察示範");ctx.ready(true)});
     ctx.ready(!!a.illusion_lilacMode);
   });
-  page(3,"記下光點的變化",({para,root,a,put,ctx})=>{
+  page(5,"記下光點的變化",({para,root,a,put,ctx})=>{
     para("選出你觀察到的變化，可以複選。");
     const row=el("div",undefined,"choices");root.append(row);
     const opts=["有個缺口在移動","看見綠色光點","周圍紫點漸淡","沒有明顯變化","不確定"];
     function update(){const values=a.illusion_lilac||[];for(const b of row.children)b.setAttribute("aria-pressed",String(values.includes(b.textContent)));ctx.ready(values.length>0)}
     for(const opt of opts)button(row,opt,()=>{let values=a.illusion_lilac||[];if(values.includes(opt))values=values.filter(v=>v!==opt);else if(opts.indexOf(opt)>=3)values=[opt];else values=[...values.filter(v=>opts.indexOf(v)<3),opt];put("illusion_lilac",values);update()});update();
   });
-  page(3,"紫點真的變綠了嗎？",({para,ctx})=>{
+  page(5,"紫點真的變綠了嗎？",({para,ctx})=>{
     para("畫面輪流移除一個紫點，形成繞行的缺口。注視中央時，消失位置可能出現偏綠的負片後像；持續不動的周邊紫點也可能逐漸變淡。");para("這個經典測試稱為「丁香追逐者」，也叫「吃豆人錯覺」。偏綠的後像彷彿繞著圓圈，把紫點一個個吃掉。","station-note");ctx.ready(true);
   });
   const lens=["上方較長","下方較長","一樣長","不確定"];
@@ -282,11 +282,11 @@
     const stage=el("div",undefined,"stage");
     stage.innerHTML='<svg class="linefig" viewBox="0 0 320 160" role="img" aria-label="兩條帶不同箭翼的水平線"><g stroke="#483e30" stroke-width="4" stroke-linecap="round" fill="none"><path d="M78 43 H242 M99 22 L78 43 L99 64 M221 22 L242 43 L221 64"/><path d="M78 117 H242 M57 96 L78 117 L57 138 M263 96 L242 117 L263 138"/></g>'+(reveal?'<path d="M78 8 V152 M242 8 V152" fill="none" stroke="#376c57" stroke-width="3" stroke-dasharray="5 4"/>':'')+'</svg>';root.append(stage);
   }
-  page(4,"哪一條水平線看起來較長？",({para,root,select,a,ctx})=>{
+  page(6,"哪一條水平線看起來較長？",({para,root,select,a,ctx})=>{
     para("只比較兩端箭翼之間的水平部分。");lines(root,false);
     select("我的判斷","illusion_length",lens,()=>ctx.ready(!!a.illusion_length));
   });
-  page(4,"對齊端點，檢查線長",({para,root,ctx})=>{
+  page(6,"對齊端點，檢查線長",({para,root,ctx})=>{
     lines(root,true);para("兩條虛線都通過上下兩條水平線的端點。箭翼方向會影響我們對長度的判斷。");ctx.ready(true);
   });
   function photoTest(id,title,instruction,question,options,explanation){
@@ -295,10 +295,10 @@
       const img=el("img");img.src="assets/illusion-"+id+".webp";img.alt=title;
       img.style.cssText="display:block;width:100%;max-height:52vh;object-fit:contain";root.append(img);
     }
-    page(4,title,({root,para,select,a,ctx})=>{
+    page(6,title,({root,para,select,a,ctx})=>{
       para(instruction);display(root);select(question,key,options,()=>ctx.ready(!!a[key]));
     });
-    page(4,"再看一次："+title,({root,para,ctx})=>{
+    page(6,"再看一次："+title,({root,para,ctx})=>{
       display(root);para(explanation,"station-note");ctx.ready(true);
     });
   }
@@ -309,8 +309,8 @@
       stage.innerHTML='<svg role="img" aria-label="'+title+'" viewBox="0 0 500 220" style="width:min(100%,670px);height:auto">'+draw(revealed)+'</svg>';
       root.append(stage);
     };
-    page(4,title,({root,select,a,ctx})=>{display(root,false);select(question,key,choices,()=>ctx.ready(!!a[key]))});
-    page(4,"驗證觀察："+title,({root,para,ctx})=>{display(root,true);para(explanation);ctx.ready(true)});
+    page(6,title,({root,select,a,ctx})=>{display(root,false);select(question,key,choices,()=>ctx.ready(!!a[key]))});
+    page(6,"驗證觀察："+title,({root,para,ctx})=>{display(root,true);para(explanation);ctx.ready(true)});
   }
   compareDiagram("花圈裡的圓形","illusion_circle","哪個橘色圓看起來比較大？",["左邊","右邊","一樣大","不確定"],reveal=>{
     let s="";for(const [cx,r,d] of [[125,10,44],[375,29,69]]){
@@ -330,10 +330,10 @@
     }
     root.append(frame);return frame;
   }
-  page(4,"棋盤上的 A 格和 B 格，哪個比較亮？",({root,select,a,ctx})=>{
+  page(6,"棋盤上的 A 格和 B 格，哪個比較亮？",({root,select,a,ctx})=>{
     checker(root,false);select("我的判斷","illusion_light",["A 格較亮","B 格較亮","一樣亮","不確定"],()=>ctx.ready(!!a.illusion_light));
   });
-  page(4,"沿著灰線，比較兩個格子",({root,para,a,put,ctx})=>{
+  page(6,"沿著灰線，比較兩個格子",({root,para,a,put,ctx})=>{
     para("看看灰線的兩端，再把棋盤換成白底。沿著同一條線看，從上到下的灰色有變化嗎？");
     const frame=checker(root,true);
     const explanation=el("p","這個經典測試稱為「棋盤陰影錯覺」。白底上可以看出整條線都是同一種灰色。換回棋盤時，兩端分別融入 A 格和 B 格；陰影與周圍格子影響了我們對明暗的判斷。","station-note");
@@ -347,7 +347,7 @@
   photoTest("dots","灰色網格的交點","先看整張圖，再把視線移到一個白色交點上。","視線移動時，你看到什麼？",["周圍交點似乎閃過暗點","一直只有白點","其他感覺或不確定"],"挑一個看似有暗點的交點，直接看它，再把視線移開。圖上的圓點一直是白色的；有些人在視野周邊會看見忽隱忽現的暗點，稱為閃爍網格錯覺。");
   photoTest("tiles","黃綠方格的排列","先看整片方格，再沿著同一排從左看到右。","整片圖案看起來如何？",["方格排列平穩","有些地方像是起伏或晃動","其他感覺或不確定"],"沿著同一排方格看，會發現它們的位置固定。再放眼全圖，比較交角的亮點與暗點如何交錯。局部的明暗排列可能讓整片方格看起來起伏。");
   photoTest("rings","藍黃圓盤的動靜","先看一個圓心，再把視線移到相鄰的圓心。","視線移動時，周圍的圓盤看起來如何？",["有些圓盤像在旋轉","所有圓盤都靜止","其他感覺或不確定"],"留意圖邊的紅色蛇舌，再看附近的圓心：它們的位置一直固定。這是「旋轉蛇」錯覺，重複排列的明暗色塊可能讓視野周邊出現轉動感。");
-  page(4,"大腦為什麼會產生空間錯覺？",({root,para,ctx})=>{
+  page(6,"大腦為什麼會產生空間錯覺？",({root,para,ctx})=>{
     para("想想鐵軌上的兩根橫木：它們在圖上一樣長，但收窄的鐵軌讓上方看起來更遠。大腦會把距離也考慮進去，因此那根橫木可能顯得更長。這就是空間線索影響大小判斷的一個例子。");
     para("回顧這一站，可以按「哪一種感受改變了」把八張圖分成三類。");
     const groups=[
@@ -393,7 +393,7 @@
       item.append(el("strong",title),el("p",detail));flow.append(item);
     }
   }
-  page(5,"前臂能分辨幾個接觸點？",({root,para,select,a,ctx})=>{
+  page(2,"前臂能分辨幾個接觸點？",({root,para,select,a,ctx})=>{
     para("兩人一組。受測者把前臂放鬆、掌心朝上；操作者準備乾淨的圓鈍頭鑷子和尺。");
     touchGuide(root,["arm",0,10,5]);
     para("受測者看向別處。操作者依平板提示，用相近的力道輕點一次，雙點要同時碰到皮膚。只接觸表面，不夾皮膚；若有不適就停止。");
@@ -404,7 +404,7 @@
     for(let i=trials.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trials[i],trials[j]]=[trials[j],trials[i]]}
     return trials;
   }
-  page(5,"請受測者看向別處",({root,para,a,ctx,put})=>{
+  page(2,"請受測者看向別處",({root,para,a,ctx,put})=>{
     const area=el("div",undefined,"experiment");root.append(area);
     function demo(){
       area.replaceChildren();area.append(el("p","教學示例（模擬資料）","station-note"));
@@ -425,7 +425,7 @@
       button(area,"停止接觸，改讀示範",()=>{put("touch_mode","閱讀示範紀錄");demo()});
     }trial();
   });
-  page(5,"間距變小，兩點還分得清嗎？",({root,para,a,ctx})=>{
+  page(2,"間距變小，兩點還分得清嗎？",({root,para,a,ctx})=>{
     const demo=a.touch_mode==="閱讀示範紀錄", trials=demo?sampleTouch:(a.touch_trials||[]);
     para(demo?"以下是示範資料。":"以下是你在前臂測試時的回報。");
     const table=el("table");table.innerHTML="<thead><tr><th>實際刺激</th><th>感覺一點</th><th>感覺兩點</th><th>不確定</th></tr></thead>";
@@ -437,11 +437,11 @@
     para("對照兩列雙點紀錄：實際碰到兩個鑷尖時，你每次都感覺到兩點嗎？");
     para("當兩個刺激來源很接近時，前臂有可能分辨不出來，把兩點感覺成一點。每個人、每次測試的結果都可能不同。","station-note");ctx.ready(true);
   });
-  page(6,"皮膚也會覺得辣嗎？",({para,a,select,ctx})=>{
+  page(3,"皮膚也會覺得辣嗎？",({para,a,select,ctx})=>{
     para("切辣椒時，手有時會感到灼熱。這一站透過研究資料測試你的預測，請讓辣椒留在桌上。");
     select("如果皮膚接觸辣椒素，我預測……","chili_guess",["皮膚可能感到灼熱","只有舌頭感覺得到","不確定"],()=>ctx.ready(!!a.chili_guess));
   });
-  page(6,"哪項觀察支持你的解釋？",({root,para,a,select,ctx})=>{
+  page(3,"哪項觀察支持你的解釋？",({root,para,a,select,ctx})=>{
     para("有一項研究想知道，皮膚接觸辣椒素會產生什麼感覺。研究人員請每位受試者用自己的兩側前臂做比較。");
     const diagram=el("figure",undefined,"study-design");root.append(diagram);
     diagram.append(el("figcaption","實驗設計｜同一人、相同面積的兩處皮膚"));
@@ -461,7 +461,7 @@
     const link=el("a","閱讀研究摘要 ↗");link.href="https://pubmed.ncbi.nlm.nih.gov/1784499/";link.target="_blank";link.rel="noopener noreferrer";root.append(link);
     select("哪個觀察最能支持皮膚能感受辣椒素刺激？","chili_evidence",["前臂接觸後出現灼熱感","辣椒看起來很紅","食物吃起來很熱"],()=>ctx.ready(!!a.chili_evidence));
   });
-  page(6,"辣椒素如何引起灼熱感？",({root,para,ctx})=>{
+  page(3,"辣椒素如何引起灼熱感？",({root,para,ctx})=>{
     para("前一頁的受試者只在前臂接觸乳膏，就回報了灼熱感。從皮膚到大腦，中間發生了什麼事？");
     const diagram=el("ol",undefined,"pain-path");
     const steps=[
@@ -483,15 +483,16 @@
     function add(station,label,value){rows.push({station,label,value:value||"尚未記錄"})}
     add(1,"溫覺預測",a.water_guess);add(1,"溫覺參與方式",a.water_mode);
     if(a.water_afterR)add(1,"手部感覺","右手 "+a.water_beforeR+" → "+a.water_afterR+"；左手 "+a.water_beforeL+" → "+a.water_afterL);
-    for(const n of [3,6,12])add(2,n+" FPS"+(a["fps_static"+n]?"（靜態）":""),a["fps_"+n]);
-    add(2,"開始有連續感",a.fps_threshold);add(3,"圓環觀察",a.ring_mode);
-    if(a.ring_shape)add(3,"後像",a.ring_shape+"・"+a.ring_color);
-    for(const [id,title] of [["wall","黑白磚牆"],["dots","白點網格"],["tiles","黃綠方格"],["rings","藍黃圓盤"]])add(4,title,a["illusion_"+id]);
-    add(4,"水平線預測",a.illusion_length);add(4,"灰階預測",a.illusion_light);
-    add(3,"人物反相圖",a.person_result);add(4,"花圈裡的圓形",a.illusion_circle);add(4,"鐵軌上的橫木",a.illusion_track);add(3,"紫點追逐",a.illusion_lilac?.join("、"));
+    for(const n of [3,6,12])add(4,n+" FPS"+(a["fps_static"+n]?"（靜態）":""),a["fps_"+n]);
+    add(4,"開始有連續感",a.fps_threshold);add(5,"圓環觀察",a.ring_mode);
+    if(a.ring_shape)add(5,"後像",a.ring_shape+"・"+a.ring_color);
+    for(const [id,title] of [["wall","黑白磚牆"],["dots","白點網格"],["tiles","黃綠方格"],["rings","藍黃圓盤"]])add(6,title,a["illusion_"+id]);
+    add(6,"水平線預測",a.illusion_length);add(6,"灰階預測",a.illusion_light);
+    add(5,"人物反相圖",a.person_result);add(6,"花圈裡的圓形",a.illusion_circle);add(6,"鐵軌上的橫木",a.illusion_track);add(5,"紫點追逐",a.illusion_lilac?.join("、"));
 
-    add(5,"前臂兩點辨別",a.touch_mode);add(5,"已回報試次",String((a.touch_trials||[]).filter(t=>t.response).length));add(6,"辣椒預測",a.chili_guess);add(6,"支持的證據",a.chili_evidence);
-    return rows;
+    add(2,"前臂兩點辨別",a.touch_mode);add(2,"已回報試次",String((a.touch_trials||[]).filter(t=>t.response).length));add(3,"辣椒預測",a.chili_guess);add(3,"支持的證據",a.chili_evidence);
+    return rows.sort((first, second) => first.station - second.station);
   };
-  window.pages=pages;
+  window.previousPageOrder = pages.map(entry => entry.title);
+  window.pages = pages.sort((first, second) => first.station - second.station);
 })();

@@ -1,10 +1,10 @@
 'use strict';
 const app=document.querySelector('#app'), notice=document.querySelector('#notice');
 const key='senses-field-lab-v1', duration=45*60000;
-const names=['三盆水溫覺','正片後像','負片後像','視覺錯覺','前臂兩點觸覺','辣椒與痛覺','回顧與繳交'];
+const names=['三盆水溫覺','前臂兩點觸覺','辣椒與痛覺','正片後像','負片後像','視覺錯覺','回顧與繳交'];
 let state, disposers=[], submitting=false;
 function clearView(){for(const fn of disposers.splice(0))fn();app.replaceChildren();document.body.classList.remove('focus');}
-function save(){if(state)state.layoutVersion=3;if(state && Date.now()<state.expiry)try{localStorage.setItem(key,JSON.stringify(state));}catch{notice.textContent='目前瀏覽器無法暫存，請保持本頁開啟。';}}
+function save(){if(state)state.layoutVersion=4;if(state && Date.now()<state.expiry)try{localStorage.setItem(key,JSON.stringify(state));}catch{notice.textContent='目前瀏覽器無法暫存，請保持本頁開啟。';}}
 function expired(){if(!state||Date.now()<state.expiry)return false;reset();notice.textContent='45 分鐘已到，本機草稿已清除。';return true;}
 function reset(){state=null;localStorage.removeItem(key);submitting=false;notice.textContent='';home();}
 window.mushroomTip=function(parent,mood,message){
@@ -15,9 +15,9 @@ window.mushroomTip=function(parent,mood,message){
 };
 function home(){clearView();app.innerHTML='<section class="hero"><div class="hero-copy"><p class="eyebrow">國中自然科學　／　神經系統</p><h1>人體感覺<br>實驗手冊</h1><button class="primary" id="start">開始實驗</button></div><img class="hero-art" src="assets/hero.svg" alt="mushroom 準備好實驗器材"></section><section class="stations"><h2>今天的探究路線</h2><div class="route">'+names.map((n,i)=>'<span class="station-chip"><small>'+String(i+1).padStart(2,'0')+'</small> '+(i===0?'皮膚溫度適應':n)+'</span>').join('')+'</div><p>開始後，草稿保留 45 分鐘。</p></section>';document.querySelector('#start').onclick=()=>{state={id:crypto.randomUUID(),expiry:Date.now()+duration,index:0,answers:{}};notice.textContent='';save();draw();};}
 function next(){if(expired())return;state.index++;save();draw();}
-function draw(){if(expired())return;clearView();const p=window.pages[state.index],station=p?.station||7;app.innerHTML='<div class="stepbar"><span>'+('第 '+station+' 站　'+names[station-1])+'</span><span id="clock"></span><button type="button" class="secondary" id="restart">重新開始</button></div><section class="card"><h1 tabindex="-1"></h1><div id="experiment"></div><nav class="actions"><button class="secondary" id="back">上一步</button><button class="primary" id="advance" disabled>下一頁</button></nav></section>';app.querySelector('#restart').onclick=()=>{if(!submitting&&confirm('要清除這份草稿，回到首頁嗎？'))reset();};app.querySelector('h1').textContent=p?.title||'我的實驗紀錄';app.querySelector('h1').focus();const box=app.querySelector('#experiment'),advance=app.querySelector('#advance'),back=app.querySelector('#back');back.disabled=state.index===0;back.onclick=()=>{if(submitting||expired())return;state.index--;save();draw();};advance.onclick=next;const ready=v=>advance.disabled=!v;if(p&&station===2&&window.pages[state.index-1]?.station!==2)window.mushroomTip(box,'walk','按「下一格」，看看我的暴龍朋友哪一隻腳往前走。');
-if(p&&station===4&&window.pages[state.index-1]?.station!==4)window.mushroomTip(box,'think','先選出眼睛看到的結果。翻到下一頁，我們再用端點來確認。');
-if(p&&station===5&&window.pages[state.index-1]?.station!==5)window.mushroomTip(box,'smile','和夥伴輪流測試。受測的人看向別處，另一人看操作提示。');
+function draw(){if(expired())return;clearView();const p=window.pages[state.index],station=p?.station||7;app.innerHTML='<div class="stepbar"><span>'+('第 '+station+' 站　'+names[station-1])+'</span><span id="clock"></span><button type="button" class="secondary" id="restart">重新開始</button></div><section class="card"><h1 tabindex="-1"></h1><div id="experiment"></div><nav class="actions"><button class="secondary" id="back">上一步</button><button class="primary" id="advance" disabled>下一頁</button></nav></section>';app.querySelector('#restart').onclick=()=>{if(!submitting&&confirm('要清除這份草稿，回到首頁嗎？'))reset();};app.querySelector('h1').textContent=p?.title||'我的實驗紀錄';app.querySelector('h1').focus();const box=app.querySelector('#experiment'),advance=app.querySelector('#advance'),back=app.querySelector('#back');back.disabled=state.index===0;back.onclick=()=>{if(submitting||expired())return;state.index--;save();draw();};advance.onclick=next;const ready=v=>advance.disabled=!v;if(p&&station===4&&window.pages[state.index-1]?.station!==4)window.mushroomTip(box,'walk','按「下一格」，看看我的暴龍朋友哪一隻腳往前走。');
+if(p&&station===6&&window.pages[state.index-1]?.station!==6)window.mushroomTip(box,'think','先選出眼睛看到的結果。翻到下一頁，我們再用端點來確認。');
+if(p&&station===2&&window.pages[state.index-1]?.station!==2)window.mushroomTip(box,'smile','和夥伴輪流測試。受測的人看向別處，另一人看操作提示。');
 if(p)p.render({box,data:state,save,ready,cleanup:fn=>disposers.push(fn)});else review(box,advance);tick();window.scrollTo(0,0);}
 function review(box,advance){const summary=document.createElement('dl');for(const item of window.senseSummary(state)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=item.label;dd.textContent=item.value;summary.append(dt,dd);}box.append(summary);const fields=[['class_code','班級',Array.from({length:21},(_,i)=>String(701+i)).concat('其他')],['seat','座號',Array.from({length:30},(_,i)=>String(i+1).padStart(2,'0'))],['student_name','姓名',null]];
 for(const [key,label,options] of fields){
@@ -71,14 +71,19 @@ function tick(){if(menu.open&&menu.querySelector('form').hidden&&Date.now()>=men
 try{state=JSON.parse(localStorage.getItem(key));}catch{}if(state?.answers && !state.layoutVersion && Number.isInteger(state.index)){
  const old=state.index;
  const station=old<5?1:old<10?2:old<13?3:old<17?4:old<20?3:old<26?5:6;
- state.index=old<10?old:station===6?window.pages.length:window.pages.findIndex(p=>p.station===station);
- delete state.reflection;delete state.student_code;save();
+ state.index=old<10?old:station===6?window.pages.length:window.previousPageOrder.indexOf(window.pages.find(p=>p.station===[0,1,4,5,6,2][station])?.title);
+ delete state.reflection;delete state.student_code;state.layoutVersion=3;
 }
 if(state?.layoutVersion===2){
- const start=window.pages.findIndex(p=>p.station===5);
+ const start=window.previousPageOrder.indexOf(window.pages.find(p=>p.station===2).title);
  if(state.extra||state.index>=start)state.index=start;
  delete state.extra;delete state.returnIndex;
  if(state.answers?.touch_trials?.length!==6)delete state.answers.touch_trials;
+ state.layoutVersion=3;
+}
+if(state?.layoutVersion===3 && Number.isInteger(state.index)){
+ const title=window.previousPageOrder[state.index];
+ state.index=title?window.pages.findIndex(page=>page.title===title):window.pages.length;
  save();
 }
 if(state&&Number.isInteger(state.index)&&state.index>=0&&state.index<=window.pages.length&&state.answers&&Number.isFinite(state.expiry))draw();else home();setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
