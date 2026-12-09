@@ -79,8 +79,8 @@ fieldset label{background:#fffdf5;border:1px solid var(--line);border-radius:8px
 .whack-board button{position:relative;isolation:isolate;min-width:0;height:clamp(74px,15vh,132px);padding:0;background:#d8e2c9;border:1px solid #acb99e;overflow:hidden}
 .whack-board button:disabled{opacity:1}
 .whack-window{position:absolute;inset:4% 8% 22%;overflow:hidden}
-.whack-window img{height:100%;max-width:100%;object-fit:contain;transform:translateY(105%);transition:transform .15s ease-out}
-.has-mushroom .whack-window img{transform:translateY(50%)}
+.whack-window img{height:125%;max-width:100%;object-fit:contain;transform:translateY(85%) scale(1.12);transition:transform .15s ease-out}
+.has-mushroom .whack-window img{transform:translateY(23%) scale(1.12)}
 .whack-rim{position:absolute;inset:auto 14% 10%;height:20%;z-index:-1;border-radius:50%;background:#594535;box-shadow:0 4px 0 #a69475}
 .whack-mallet,.whack-pop{position:absolute;pointer-events:none;opacity:0}
 .whack-mallet{width:55%;height:95%;object-fit:contain;top:0;right:3%;transform-origin:80% 85%}
