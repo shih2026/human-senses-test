@@ -350,10 +350,28 @@
     checker(root,false);select("我的判斷","illusion_light",["A 格較亮","B 格較亮","一樣亮","不確定"],()=>ctx.ready(!!a.illusion_light));
   });
   page(6,"沿著灰線，比較兩個格子",({root,para,a,put,ctx})=>{
-    para("看看灰線的兩端，再把棋盤換成白底。沿著同一條線看，從上到下的灰色有變化嗎？");
+    para("先讓灰線依序移到 A 格與 B 格，觀察它在不同背景上看起來如何。再換成白底，檢查整條線的灰色是否一致。");
     const frame=checker(root,true);
     const explanation=el("p","這個經典測試稱為「棋盤陰影錯覺」。白底上可以看出整條線都是同一種灰色。換回棋盤時，兩端分別融入 A 格和 B 格；陰影與周圍格子影響了我們對明暗的判斷。","station-note");
-    const toggle=button(root,"隱藏棋盤，換成白底",()=>{
+    const controls=el("div",undefined,"choices");root.append(controls);
+    const bridge=frame.querySelector(".checker-bridge");
+    let movement;
+    const move=button(controls,"上下移動灰線做比較",()=>{
+      if(frame.classList.contains("white-field"))toggle.click();
+      move.disabled=true;toggle.disabled=true;
+      const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+      movement=bridge.animate([
+        {transform:"translateY(0)",offset:0},
+        {transform:"translateY(-50%)",offset:.17},
+        {transform:"translateY(-50%)",offset:.36},
+        {transform:"translateY(50%)",offset:.56},
+        {transform:"translateY(50%)",offset:.78},
+        {transform:"translateY(0)",offset:1}
+      ],{duration:3200,easing:reduced?"steps(1,end)":"ease-in-out"});
+      movement.onfinish=()=>{move.disabled=false;toggle.disabled=false;};
+    });
+    ctx.cleanup(()=>movement?.cancel());
+    const toggle=button(controls,"隱藏棋盤，換成白底",()=>{
       const white=frame.classList.toggle("white-field");
       toggle.textContent=white?"顯示棋盤，再比較一次":"隱藏棋盤，換成白底";
       explanation.hidden=false;put("checker_verified",true);ctx.ready(true);
