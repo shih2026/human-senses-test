@@ -228,6 +228,7 @@ function showRecordCopy(){
    });
  });
 }
+const reactionTests=makeReactionTests();
 const screens=[
  {id:"intro",title:"實驗流程"},
  ...steps.map(([title],part)=>({id:'steps',title,part})),
@@ -235,7 +236,8 @@ const screens=[
  ...Array.from($('activities').children,(f,part)=>({id:'talk',title:f.querySelector('legend').textContent,part})),
  ...Array.from($('questions').children,(f,part)=>({id:'quiz',title:f.querySelector('legend').textContent,part})),
  {id:'stroopIntro',title:'認識史特魯普效應'},
- {id:'stroop',title:'史特魯普效應測驗'}
+ {id:'stroop',title:'史特魯普效應測驗'},
+ ...reactionTests.screens
 ];
 let page=0;
 function pauseRound(){
@@ -244,6 +246,7 @@ function pauseRound(){
  if(round.open)round.close();
 }
 function display(i){
+ reactionTests.pause();
  pauseRound();
  const entry=screens[i];if(!entry)return;
  if(state!=='idle')stop('離開觀察窗，本次不計入。');
@@ -255,6 +258,7 @@ function display(i){
  }
  if(entry.id==='compare')showComparison();
  if(entry.id==='transcribe')showRecordCopy();
+ reactionTests.refresh(entry.id);
  $('progress').textContent='實驗進度　'+(i+1)+' ／ '+screens.length;
  $('prev').disabled=i===0;$('next').textContent=i===screens.length-1?'回到第一步':'下一步 →';
  window.scrollTo(0,0);
@@ -262,9 +266,9 @@ function display(i){
 $('prev').onclick=()=>display(page-1);$('next').onclick=()=>display((page+1)%screens.length);
 const menu=$('menu'),form=menu.querySelector('form'),choices=menu.querySelector('.menu-choices'),menuKey='senses-menu-until';let until=0;
 function refresh(){try{until=Number(localStorage.getItem(menuKey))||until}catch{}const open=Date.now()<until;form.hidden=open;choices.replaceChildren();let last;
- screens.forEach(({id,title},i)=>{if(id!==last){const h=document.createElement('h3');h.textContent=id==='intro'?'開始探究':$(id).querySelector('h2').textContent;choices.append(h);last=id}const free=['intro','book','compare','transcribe','stroopIntro','stroop'].includes(id);const b=button(choices,title,()=>{if(!free&&Date.now()>=until){refresh();return}menu.close();display(i)});b.disabled=!free&&!open;});
+ screens.forEach(({id,title},i)=>{if(id!==last){const h=document.createElement('h3');h.textContent=id==='intro'?'開始探究':$(id).querySelector('h2').textContent;choices.append(h);last=id}const free=['intro','book','compare','transcribe','stroopIntro','stroop'].includes(id)||id.startsWith('reaction-');const b=button(choices,title,()=>{if(!free&&Date.now()>=until){refresh();return}menu.close();display(i)});b.disabled=!free&&!open;});
 }
-$('contents').onclick=()=>{pauseRound();if(state!=='idle')stop('開啟目錄，本次不計入。');form.reset();menu.querySelector('.menu-error').textContent='';refresh();menu.showModal();menu.scrollTop=0};
+$('contents').onclick=()=>{reactionTests.pause();pauseRound();if(state!=='idle')stop('開啟目錄，本次不計入。');form.reset();menu.querySelector('.menu-error').textContent='';refresh();menu.showModal();menu.scrollTop=0};
 form.onsubmit=e=>{e.preventDefault();if(form.querySelector('input').value!=='feelgood'){menu.querySelector('.menu-error').textContent='密碼不正確';return}until=Date.now()+45*60000;try{localStorage.setItem(menuKey,String(until))}catch{}refresh()};
 menu.querySelector('.close').onclick=()=>menu.close();
 for(const [title,description,id] of [

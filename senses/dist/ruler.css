@@ -49,3 +49,14 @@ fieldset label{background:#fffdf5;border:1px solid var(--line);border-radius:8px
 #repeat{margin:12px 0}
 
 #records button{font-size:.83em;padding:5px 8px;margin:3px}
+.reaction-example{display:flex;align-items:center;gap:10px;margin:10px 0}
+.reaction-example img{width:56px;height:64px;object-fit:contain}
+.reaction-example img:first-child{border:2px solid var(--forest);border-radius:9px;padding:3px}
+.reaction-pad{width:100%;min-height:245px;display:grid;place-items:center;background:#f1f3e8}
+.reaction-pad span{width:94px;height:94px;border-radius:50%}
+.reaction-red{background:#b42f38}.reaction-green{background:#208347}
+.reaction-pad img{width:115px;height:130px;object-fit:contain}
+.reaction-times{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.reaction-times li{background:#e8eee4;padding:8px;border-radius:8px}
+.reaction-times li{flex:1 1 110px}
+.reaction-bar{display:block;height:5px;margin-top:6px;background:#6c8a68;border-radius:5px}
