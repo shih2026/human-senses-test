@@ -319,25 +319,39 @@
     label.append(slider);root.append(figure,label);
   }
   photoTest("wall","黑白磚牆的灰線","從左到右看兩排磚之間的細灰線。","灰線看起來怎麼排列？",["彼此平行","有些向上或向下傾斜","不確定"],"沿著同一條灰線，比較滑桿兩側。移除黑磚後，可以看出灰線彼此平行。上下排錯開的黑白磚讓灰線看起來傾斜，這是咖啡館牆錯覺。",compareWall);
-  function compareDiagram(title,key,question,choices,draw,explanation){
-    const display=(root,revealed)=>{
-      const stage=el("div",undefined,"stage");
-      stage.innerHTML='<svg role="img" aria-label="'+title+'" viewBox="0 0 500 220" style="width:min(100%,670px);height:auto">'+draw(revealed)+'</svg>';
-      root.append(stage);
-    };
-    page(6,title,({root,select,a,ctx})=>{display(root,false);select(question,key,choices,()=>ctx.ready(!!a[key]))});
-    page(6,"驗證觀察："+title,({root,para,ctx})=>{display(root,true);para(explanation);ctx.ready(true)});
+  function compareDiagram(title,key,question,choices,viewBox,draw,sliderLabel,explanation){
+    function display(root,interactive){
+      const stage=el("div",undefined,"stage");root.append(stage);
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("role","img");svg.setAttribute("aria-label",title);svg.setAttribute("viewBox",viewBox);
+      svg.style.cssText="width:min(100%,670px);height:auto";stage.append(svg);
+      svg.innerHTML=draw(0);
+      if(interactive){
+        const label=el("label",sliderLabel),slider=el("input");
+        slider.type="range";slider.min="0";slider.max="100";slider.value="0";
+        slider.addEventListener("input",()=>{svg.innerHTML=draw(Number(slider.value)/100)});
+        label.append(el("br"),slider);root.append(label);
+      }
+    }
+    page(6,title,({root,select,a,ctx})=>{display(root,false);select(question,key,choices,()=>ctx.ready(choices.includes(a[key])))});
+    page(6,"驗證觀察："+title,({root,para,ctx})=>{
+      display(root,true);para(explanation,"station-note");ctx.ready(true);
+    });
   }
-  compareDiagram("花圈裡的圓形","illusion_circle","哪個橘色圓看起來比較大？",["左邊","右邊","一樣大","不確定"],reveal=>{
-    let s="";for(const [cx,r,d] of [[125,10,44],[375,29,69]]){
-      if(!reveal)for(let i=0;i<6;i++){const theta=i*Math.PI/3;s+='<circle cx="'+(cx+d*Math.cos(theta))+'" cy="'+(110+d*Math.sin(theta))+'" r="'+r+'" fill="#7d9988"/>'}
-      s+='<circle cx="'+cx+'" cy="110" r="22" fill="#c86942"/>';
-    }return s+(reveal?'<path d="M80 88 H420 M80 132 H420" stroke="#364f45" stroke-dasharray="5 5"/>':'')
-  },"移除周圍的圓後，兩條虛線同時碰到兩個橘圓的上下緣。周圍圓形的大小影響了判斷。");
-  compareDiagram("鐵軌上的橫木","illusion_track","兩根橘色橫木，哪根看起來較長？",["上方","下方","一樣長","不確定"],reveal=>{
-    const rails=reveal?'<path d="M195 35 V188 M305 35 V188" stroke="#536e59" stroke-dasharray="5 5"/>':'<g fill="none" stroke="#536e59" stroke-width="5"><path d="M60 213 L224 10 M440 213 L276 10"/><path d="M97 170 H403 M130 130 H370 M157 98 H343 M180 68 H320 M198 45 H302"/></g>';
-    return rails+'<path d="M195 60 H305 M195 160 H305" stroke="#bd633d" stroke-width="12"/>'
-  },"移開鐵軌後，上下橫木的兩端都對齊。向遠處收窄的線條提供了深度線索，改變了長度的觀感。");
+  compareDiagram("花圈裡的圓形","illusion_circle","哪個橘色圓看起來比較大？",["左邊","右邊","一樣大","不確定"],"0 0 500 220",progress=>{
+    let outer="",centers="";
+    for(const [cx,r,d] of [[125,10,44],[375,29,69]]){
+      for(let i=0;i<6;i++){const theta=i*Math.PI/3;outer+='<circle cx="'+(cx+d*Math.cos(theta))+'" cy="'+(110+d*Math.sin(theta))+'" r="'+r+'" fill="#7d9988"/>'}
+      centers+='<circle cx="'+cx+'" cy="110" r="22" fill="#c86942"/>';
+    }
+    return '<g opacity="'+(1-progress)+'">'+outer+'</g>'+centers+'<path d="M80 88 H420 M80 132 H420" stroke="#364f45" stroke-dasharray="5 5" opacity="'+progress+'"/>';
+  },"拖曳滑桿，慢慢移除外圍的圓","外圍圓形淡去後，兩條虛線同時碰到兩個橘圓的上下緣。兩個橘圓一樣大。");
+  compareDiagram("走廊裡的兩隻蘑菇","illusion_mushroom","哪一隻蘑菇看起來比較大？",["近處的蘑菇","遠處的蘑菇","一樣大","不確定"],"0 0 500 350",progress=>{
+    const corridor='<rect width="500" height="350" fill="#e9dcc2"/><path d="M0 0L305 139V208L0 350M500 0L365 139V208L500 350" fill="#d5bd98" stroke="#806b54" stroke-width="2"/><path d="M305 139H365V208H305Z" fill="#b4a086"/><path d="M0 88L305 161M0 172L305 183M0 258L305 198M500 88L365 161M500 172L365 183M500 258L365 198M305 208L0 350M365 208L500 350M241 238H394M172 270H424M75 315H467" fill="none" stroke="#806b54" stroke-width="2"/><path d="M95 111v65m75 2v49m55-90v43m31 42v-32m173-78v66m-31 0v35" fill="none" stroke="#806b54" stroke-width="2"/>';
+    const height=112,nearY=202-42*progress,farY=96+64*progress;
+    const mushroom=(x,y)=>'<image href="assets/mushroom.png" x="'+x+'" y="'+y+'" width="95" height="'+height+'"/>';
+    return '<g opacity="'+(1-progress)+'">'+corridor+'</g><path d="M68 160H432M68 272H432" stroke="#536e59" stroke-dasharray="6 5" opacity="'+progress+'"/>'+mushroom(100,nearY)+mushroom(292,farY);
+  },"拖曳滑桿，淡去走廊並對齊兩隻蘑菇","滑到最右端，兩隻蘑菇會移到同一高度。虛線標出相同的高度範圍；走廊的透視線索讓其中一隻看起來更遠，也可能讓牠顯得更大。");
   function checker(root,reveal){
     const frame=el("figure",undefined,"checker-frame");
     const img=el("img");img.src="assets/checker-shadow.png";img.alt="綠色圓柱在棋盤上投下陰影，A 格在亮處，B 格在陰影中。";frame.append(img);
@@ -382,14 +396,14 @@
   photoTest("tiles","黃綠方格的排列","先看整片方格，再沿著同一排從左看到右。","整片圖案看起來如何？",["方格排列平穩","有些地方像是起伏或晃動","其他感覺或不確定"],"沿著同一排方格看，會發現它們的位置固定。再放眼全圖，比較交角的亮點與暗點如何交錯。局部的明暗排列可能讓整片方格看起來起伏。");
   photoTest("rings","藍黃圓盤的動靜","先看一個圓心，再把視線移到相鄰的圓心。","視線移動時，周圍的圓盤看起來如何？",["有些圓盤像在旋轉","所有圓盤都靜止","其他感覺或不確定"],"留意圖邊的紅色蛇舌，再看附近的圓心：它們的位置一直固定。這是「旋轉蛇」錯覺，重複排列的明暗色塊可能讓視野周邊出現轉動感。");
   page(6,"大腦為什麼會產生空間錯覺？",({root,para,ctx})=>{
-    para("想想鐵軌上的兩根橫木：它們在圖上一樣長，但收窄的鐵軌讓上方看起來更遠。大腦會把距離也考慮進去，因此那根橫木可能顯得更長。這就是空間線索影響大小判斷的一個例子。");
+    para("想想走廊裡的兩隻蘑菇：牠們在圖上一樣大，但收窄的走廊讓上方那隻看起來更遠。大腦會把距離也考慮進去，因此遠處那隻可能顯得更大。這就是空間線索影響大小判斷的一個例子。");
     para("回顧這一站，可以按「哪一種感受改變了」把八張圖分成三類。");
     const groups=[
       ["空間錯覺","長度、方向或大小看起來改變了",[
         ["箭翼線長","箭翼朝向不同，兩條等長的線看起來可能不一樣長。"],
         ["黑白磚牆","黑白磚交錯排列，平行的灰線看起來可能傾斜。"],
         ["花圈裡的圓形","周圍的圓大小不同，使兩個等大的中心圓看起來一大一小。"],
-        ["鐵軌上的橫木","鐵軌提供遠近線索，影響我們對等長橫木的判斷。"]]],
+        ["走廊裡的兩隻蘑菇","走廊提供遠近線索，影響我們對兩隻等大蘑菇的判斷。"]]],
       ["明暗錯覺","同一處的亮暗看起來改變了",[
         ["棋盤陰影","陰影改變格子的明暗觀感；隱藏棋盤後，連接兩格的灰線顏色一致。"],
         ["白點網格","視線旁的白點有時像閃過暗點；直接看那個交點時，仍能看見白點。"]]],
@@ -522,7 +536,7 @@
     if(a.ring_shape)add(5,"後像",a.ring_shape+"・"+a.ring_color);
     for(const [id,title] of [["wall","黑白磚牆"],["dots","白點網格"],["tiles","黃綠方格"],["rings","藍黃圓盤"]])add(6,title,a["illusion_"+id]);
     add(6,"水平線預測",a.illusion_length);add(6,"灰階預測",a.illusion_light);
-    add(5,"人物反相圖",a.person_result);add(6,"花圈裡的圓形",a.illusion_circle);add(6,"鐵軌上的橫木",a.illusion_track);add(5,"紫點追逐",a.illusion_lilac?.join("、"));
+    add(5,"人物反相圖",a.person_result);add(6,"花圈裡的圓形",a.illusion_circle);add(6,"走廊裡的兩隻蘑菇",a.illusion_mushroom);add(5,"紫點追逐",a.illusion_lilac?.join("、"));
 
     add(2,"前臂兩點辨別",a.touch_mode);add(2,"已回報試次",String((a.touch_trials||[]).filter(t=>t.response).length));add(3,"辣椒預測",a.chili_guess);add(3,"支持的證據",a.chili_evidence);
     return rows.sort((first, second) => first.station - second.station);
