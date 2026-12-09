@@ -466,13 +466,24 @@
       },"act");
     }trial();
   });
+  function assessTouch(groups){
+    if(groups.some(group=>group.count<2))return ["資料不足","請完成三種刺激各兩次，再來看綜合判斷。"];
+    const [single,wide,narrow]=groups;
+    if(narrow.correct>wide.correct)return ["結果反常，值得再測","0.5 cm 反而比 1 cm 辨識得好。檢查有沒有量錯間距、兩個鑷尖是否同時碰到皮膚、每次的接觸位置和力道是否接近，再重測一次。"];
+    if(groups.every(group=>group.correct===2))return ["敏銳","單點和兩種雙點間距全部辨識成功，連 0.5 cm 的兩點也都能分開。"];
+    if(groups.every(group=>group.wrong===2))return ["這次辨識不敏銳","六次都報成另一種點數，連單點對照也答錯。先確認操作和回報方式，再試一次。"];
+    if(single.correct===2&&wide.correct===2&&narrow.wrong===2)return ["還 OK","能穩定辨識單點和 1 cm 的雙點，兩點靠近到 0.5 cm 時就較難分辨。"];
+    return ["辨識表現不一致","有些試次答對，有些答錯或不確定。比較各張卡的次數，再用相同位置與力道重測。"];
+  }
   page(2,"間距變小，兩點還分得清嗎？",({root,para,a,ctx})=>{
     const trials=(a.touch_trials||[]).filter(trial=>trial.response);
     const cards=el("div",undefined,"touch-results");root.append(cards);
+    const groups=[];
     for(const gap of [0,10,5]){
       const attempts=trials.filter(trial=>trial.gapMm===gap);
       const successes=attempts.filter(trial=>trial.response===(gap?"兩點":"一點")).length;
       const uncertain=attempts.filter(trial=>trial.response==="不確定").length;
+      groups.push({count:attempts.length,correct:successes,wrong:attempts.length-successes-uncertain});
       const card=el("section");cards.append(card);
       card.append(el("h3",gap?"雙點・"+gap/10+" cm":"單點對照"));
       if(!attempts.length){card.append(el("p","尚未記錄"));continue;}
@@ -484,6 +495,9 @@
         :successes?"這次在此間距有時能分辨兩點。":"這次在此間距較難分辨兩點。";
       card.append(el("p",reading));
     }
+    const [rating,reason]=assessTouch(groups);
+    const summary=el("section",undefined,"station-note");
+    summary.append(el("h3","綜合判斷｜"+rating),el("p",reason));root.append(summary);
     para("當兩個刺激來源很接近時，前臂可能把兩點感覺成一點。這些結果反映你在這次實驗、這個部位與間距下的辨識能力。","station-note");ctx.ready(true);
   });
   page(3,"皮膚也會覺得辣嗎？",({para,a,select,ctx})=>{
