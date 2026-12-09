@@ -281,7 +281,7 @@ function refresh(){
  form.hidden=allowed('teacher');
  choices.replaceChildren();let last;
  screens.forEach(({id,title},i)=>{
-   const reaction=id.startsWith('reaction-');
+   const reaction=id.startsWith('reaction-')||id==='whack';
    const stroop=id==='stroopIntro'||id==='stroop';
    const group=reaction?'reaction':stroop?'stroop':id;
    if(group!==last){
