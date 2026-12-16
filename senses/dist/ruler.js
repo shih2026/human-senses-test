@@ -315,7 +315,7 @@ form.onsubmit=event=>{
  const password=form.querySelector('input').value;
  const role=password==='ruler'?'student':password==='rulertest'?'teacher':null;
  if(!role){menu.querySelector('.menu-error').textContent='密碼不正確';return}
- unlock[role]=Date.now()+45*60000;
+ unlock[role]=Date.now()+35*60000;
  try{localStorage.setItem(accessKey,JSON.stringify(unlock))}catch{}
  form.reset();menu.querySelector('.menu-error').textContent='已解鎖';refresh();
 };
